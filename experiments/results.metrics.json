@@ -1,0 +1,15 @@
+{
+  "method": "tfidf",
+  "seed": 42,
+  "test_size": 0.2,
+  "n_train": 100,
+  "n_test": 50,
+  "metrics": {
+    "task_1_pa_ndcg": 0.8357244054558778,
+    "task_2_pa_ndcg": 0.8158165063135836,
+    "mean_pa_ndcg": 0.8257704558847307,
+    "coverage": 1.0,
+    "k": 10,
+    "alpha": 0.9
+  }
+}

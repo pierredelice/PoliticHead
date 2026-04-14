@@ -1,0 +1,62 @@
+# ── Model weights & adapters ─────────────────────────────
+ft_qwen_lora/
+ft_qwen_lora_augmented/
+ft_bgem3_lora/
+ft_bgem3_lora_large/
+ft_ce_lora/
+ft_ce_lora_large/
+ft_ce_listwise_lora/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.model
+
+# ── Large data files ──────────────────────────────────────
+data/
+test_public/
+*.csv
+*.tsv
+*.parquet
+*.jsonl
+
+# ── Large intermediate JSON (triplets, cache) ─────────────
+ft_bgem3_triplets*.json
+ft_triplets.json
+llm_ensemble_cache.json
+
+# ── Logs ─────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Temp / chunk files ───────────────────────────────────
+tmp_*.csv
+
+# ── Python artefacts ─────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# ── Jupyter artefacts ────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Environment & secrets ────────────────────────────────
+.env
+*.env.*
+
+# ── OS / IDE ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# ── Exceptions: keep small result JSONs & submissions ────
+!experiments/*.json
+!submissions/*.csv
