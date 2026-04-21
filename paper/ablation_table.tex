@@ -1,0 +1,287 @@
+% ============================================================
+%  ablation_table.tex
+%  Full system inventory + results on val_large.csv and train_public.csv
+%  \input{ablation_table} inside the Results section of the main paper.
+%
+%  Notation
+%    BASE   = PoliticHead/PoliticsHead/
+%    †      = val_large.csv  (3 206 examples, internal 20% split of train_public)
+%    ‡      = train_public.csv  (16 030 examples, full competition data)
+%    *      = preliminary — job 19870 used w_ce=0.2 for DeepSeek/Llama
+%             but w_ce=0.0 for Qwen; rerun with w_ce=0.0 pending
+%    --     = model not applicable for this step
+% ============================================================
+
+% ── wide table needs a slightly smaller font ────────────────
+\begingroup
+\small
+
+\begin{table}[H]
+\centering
+\caption{%
+  Complete ablation table on \texttt{val\_large.csv} (3\,206 examples).
+  Retrieval sweeps on \texttt{train\_public.csv} (16\,030 examples) are
+  marked~$\ddagger$.
+  All LLM adapters use QLoRA 4-bit NF4, $r{=}64$, $\alpha{=}128$,
+  trained on \texttt{data/train\_large.csv} (12\,824 examples) for 2--3 epochs
+  depending on model family.
+  Ensemble weights: $w_{\text{LLM}}{=}0.6$, $w_{\text{FT}}{=}0.2$,
+  $w_{\text{CE}}{=}0$ (CE listwise sweep shows best at $w{=}0$).
+}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{%
+  p{2.2cm}   % Approach
+  p{3.2cm}   % Model / variant
+  p{2.6cm}   % Adapter folder (BASE-relative)
+  p{2.4cm}   % Training script
+  p{2.4cm}   % Evaluation script
+  r          % PA-nDCG
+}
+\toprule
+\textbf{Approach} &
+\textbf{Model / variant} &
+\textbf{Adapter (BASE/)} &
+\textbf{Train script} &
+\textbf{Eval script} &
+\textbf{PA-nDCG} \\
+\midrule
+
+% ── TF-IDF ──────────────────────────────────────────────────
+\textbf{TF-IDF}
+  & sklearn char (2--4)-gram cosine
+  & ---
+  & ---
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[3pt]
+
+\midrule
+% ── Dense retrieval ─────────────────────────────────────────
+\multirow{3}{*}{\textbf{Dense retrieval}}
+  & BGE-M3 original — dense only
+  & ---
+  & ---
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[2pt]
+
+  & BGE-M3 original — dense+sparse hybrid
+  & ---
+  & ---
+  & \texttt{eval\_ablation.py}
+  & 0.7456$^\ddagger$ \\[2pt]
+
+  & BGE-M3 fine-tuned bi-encoder
+  & \texttt{ft\_bgem3\_lora/}
+  & \texttt{ft\_bgem3\_train.py} \newline \texttt{sbatch/train\_bgem3}
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[3pt]
+
+\midrule
+% ── Cross-encoder ───────────────────────────────────────────
+\textbf{Cross-encoder}
+  & XLM-RoBERTa CE listwise
+  & \texttt{ft\_ce\_listwise\_lora/}
+  & \texttt{ft\_ce\_listwise\_train.py} \newline \texttt{sbatch/train\_ce}
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[3pt]
+
+\midrule
+% ── Dense + CE ──────────────────────────────────────────────
+\textbf{Dense + CE}
+  & BGE-M3 FT + CE listwise blend ($w_{\text{CE}}{=}0.0$)
+  & \texttt{ft\_bgem3\_lora/} \newline \texttt{ft\_ce\_listwise\_lora/}
+  & (above two)
+  & \texttt{eval\_ablation.py}
+  & 0.9563$^\dagger$ \\[3pt]
+
+\midrule
+% ── LLM — Qwen ──────────────────────────────────────────────
+\multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(Qwen 2.5-7B)}}}
+  & Qwen2.5-7B-Instruct QLoRA — LLM only
+  & \texttt{ft\_qwen\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train}
+  & \texttt{eval\_ablation.py}
+  & 0.9364$^\dagger$ \\[2pt]
+
+  & Qwen + BGE-M3 FT + CE (full system)
+  & \texttt{ft\_qwen\_lora/} + retrieval
+  & ---
+  & \texttt{eval\_llm\_models.py} \newline \texttt{eval\_llm.py}
+  & \textbf{0.9455}$^\dagger$ \\[3pt]
+
+\midrule
+% ── LLM — Mistral ───────────────────────────────────────────
+\textbf{Listwise LLM (Mistral 7B)}
+  & Mistral-7B-Instruct QLoRA + retrieval blend ($w_{\text{CE}}{=}0$)
+  & \texttt{ft\_mistral7b\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train\_comparison}
+  & \texttt{eval\_llm\_models.py}
+  & 0.9419$^\dagger$ \\[3pt]
+
+\midrule
+% ── LLM — Teuken ────────────────────────────────────────────
+\textbf{Listwise LLM (Teuken 7B)}
+  & Teuken-7B-Instruct QLoRA + retrieval blend ($w_{\text{CE}}{=}0$)
+  & \texttt{ft\_teuken7b\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train\_comparison}
+  & \texttt{eval\_llm\_models.py}
+  & \emph{pending$^\dagger$} \\[3pt]
+
+\midrule
+% ── LLM — DeepSeek ──────────────────────────────────────────
+\multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(DeepSeek-R1)}}}
+  & DeepSeek-R1-Distill-Qwen-7B QLoRA — LLM only
+  & \texttt{ft\_deepseek\_r1\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train\_deepseek}
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[2pt]
+
+  & DeepSeek + BGE-M3 FT ($w_{\text{CE}}{=}0$)
+  & \texttt{ft\_deepseek\_r1\_lora/} + retrieval
+  & ---
+  & \texttt{eval\_llm\_models.py}
+  & 0.6543$^{\dagger*}$ \\[3pt]
+
+\midrule
+% ── LLM — Llama ─────────────────────────────────────────────
+\multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(Llama 3.1-8B)}}}
+  & Llama-3.1-8B-Instruct QLoRA — LLM only
+  & \texttt{ft\_llama3\_1\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train\_llama}
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[2pt]
+
+  & Llama + BGE-M3 FT ($w_{\text{CE}}{=}0$)
+  & \texttt{ft\_llama3\_1\_lora/} + retrieval
+  & ---
+  & \texttt{eval\_llm\_models.py}
+  & 0.3738$^{\dagger*}$ \\[3pt]
+
+\midrule
+% ── LLM — GLM ───────────────────────────────────────────────
+\multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(GLM-4-9B)}}}
+  & GLM-4-9B-Chat QLoRA — LLM only
+  & \texttt{ft\_glm4\_9b\_lora/}
+  & \texttt{ft\_llm\_ranker.py} \newline \texttt{sbatch/llm\_train\_glm}
+  & \texttt{eval\_ablation.py}
+  & \emph{pending$^\dagger$} \\[2pt]
+
+  & GLM + BGE-M3 FT ($w_{\text{CE}}{=}0$)
+  & \texttt{ft\_glm4\_9b\_lora/} + retrieval
+  & ---
+  & \texttt{eval\_llm\_models.py}
+  & \emph{pending$^\dagger$} \\[3pt]
+
+\midrule
+% ── Reference lines (competition data) ──────────────────────
+\multicolumn{5}{l}{\emph{Reference — full competition data
+  (\texttt{train\_public.csv}, 16\,030 ex.)}} & \\[1pt]
+  & BGE-M3 original hybrid (no FT, no CE)
+  & ---
+  & ---
+  & \texttt{eval\_full.py}
+  & 0.7456$^\ddagger$ \\[1pt]
+
+  & BGE-M3 FT + CE + LLM (full system)
+  & all above
+  & ---
+  & \texttt{eval\_full.py}
+  & 0.7593$^\ddagger$ \\
+
+\bottomrule
+\multicolumn{6}{l}{%
+  \footnotesize
+  $*$ Preliminary — CE inconsistency in job~19870 ($w_{\text{CE}}{=}0.2$ for
+  DeepSeek/Llama vs.\ $w_{\text{CE}}{=}0$ for Qwen);
+  clean rerun via \texttt{eval\_llm\_models.sbatch} pending.
+  Teuken comparison run (\texttt{train\_cmp\_teuken\_20432}) was still in
+  progress on 2026-04-21.
+}
+\end{tabular}
+\end{table}
+
+\endgroup
+
+% ============================================================
+%  Code organisation — maps each approach to its source files
+% ============================================================
+\begingroup
+\small
+
+\begin{table}[H]
+\centering
+\caption{%
+  Repository code map.
+  \texttt{scripts/sbatch/} contains the corresponding SLURM batch file for
+  each script.  All paths are relative to \texttt{BASE = PoliticHead/PoliticsHead/}.
+}
+\label{tab:codemap}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Stage} & \textbf{Script} & \textbf{Output / adapter} & \textbf{Notes} \\
+\midrule
+% Training
+\multirow{4}{*}{\textbf{Training}}
+  & \texttt{ft\_bgem3\_train.py}
+  & \texttt{ft\_bgem3\_lora/}
+  & Contrastive bi-encoder (SentenceTransformer) \\[1pt]
+
+  & \texttt{ft\_ce\_listwise\_train.py}
+  & \texttt{ft\_ce\_listwise\_lora/}
+  & XLM-R listwise CE reranker \\[1pt]
+
+  & \texttt{ft\_llm\_ranker.py}
+  & \texttt{ft\_\{qwen,deepseek,llama,glm\}\_lora/}
+  & QLoRA; model detected from \texttt{--model\_id} \\[1pt]
+
+  & \texttt{ft\_llm\_ranker\_augmented.py}
+  & (same dirs, augmented training set)
+  & Data augmentation variant \\[3pt]
+
+\midrule
+% Evaluation (retrieval)
+\multirow{2}{*}{\shortstack[l]{\textbf{Evaluation}\\\textbf{(retrieval)}}}
+  & \texttt{eval\_full.py}
+  & \texttt{experiments/eval\_full\_results.json}
+  & BGE-M3 + CE on full 16\,030-row dataset \\[1pt]
+
+  & \texttt{ft\_bgem3\_predict.py}
+  & \texttt{experiments/ft\_bgem3\_results.json}
+  & BGE-M3 weight sweep \\[3pt]
+
+\midrule
+% Evaluation (LLMs)
+\multirow{4}{*}{\shortstack[l]{\textbf{Evaluation}\\\textbf{(LLMs)}}}
+  & \texttt{eval\_llm.py}
+  & \texttt{experiments/eval\_llm\_results.json}
+  & Qwen ensemble (original); 1-GPU \\[1pt]
+
+  & \texttt{eval\_llm\_models.py}
+  & \texttt{experiments/eval\_llm\_\{model\}\_*.json}
+  & Any LLM; 4-GPU parallel; \textbf{use this for comparisons} \\[1pt]
+
+  & \texttt{eval\_three\_llms.py}
+  & stdout
+  & LLM-only (no retrieval blend); quick diagnostic \\[1pt]
+
+  & \texttt{eval\_ablation.py}
+  & \texttt{experiments/eval\_ablation\_results.json}
+  & Full ladder TF-IDF → all LLMs; 1 GPU + spawn \\[3pt]
+
+\midrule
+% Prediction / submission
+\multirow{2}{*}{\shortstack[l]{\textbf{Submission}}}
+  & \texttt{predict\_llm.py}
+  & \texttt{submissions/}
+  & Generates \texttt{pred.csv} for official submission \\[1pt]
+
+  & \texttt{predict\_test\_public.py}
+  & \texttt{submissions/}
+  & Same, for \texttt{test\_public.csv} \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\endgroup
