@@ -20,86 +20,86 @@
 }
 \label{tab:ablation}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{2.7cm}p{10.5cm}r@{}}
+\begin{tabular}{@{}p{2.6cm}p{9.3cm}rr@{}}
 \toprule
-\textbf{Approach} & \textbf{Model / variant} & \textbf{PA-nDCG} \\
+\textbf{Approach} & \textbf{Model / variant} & \textbf{PA-nDCG} & \textbf{Top-1} \\
 \midrule
 
 \textbf{TF-IDF}
   & sklearn char (2--4)-gram cosine
-  & \emph{pending$^\dagger$} \\[3pt]
+  & 0.4142$^\dagger$ & 0.4183$^\dagger$ \\[3pt]
 
 \midrule
 \multirow{3}{*}{\textbf{Dense retrieval}}
   & BGE-M3 original --- dense only
-  & \emph{pending$^\dagger$} \\[2pt]
+  & 0.7344$^\dagger$ & 0.7399$^\dagger$ \\[2pt]
   & BGE-M3 original --- dense+sparse hybrid
-  & 0.7456$^\ddagger$ \\[2pt]
+  & 0.7369$^\dagger$ & 0.7424$^\dagger$ \\[2pt]
   & BGE-M3 fine-tuned bi-encoder
-  & \emph{pending$^\dagger$} \\[3pt]
+  & 0.7176$^\dagger$ & 0.7230$^\dagger$ \\[3pt]
 
 \midrule
 \textbf{Cross-encoder}
   & XLM-RoBERTa CE listwise
-  & \emph{pending$^\dagger$} \\[3pt]
+  & 0.7702$^\dagger$ & 0.7754$^\dagger$ \\[3pt]
 
 \midrule
 \textbf{Dense + CE}
   & BGE-M3 FT + CE listwise blend ($w_{\text{CE}}{=}0.0$)
-  & 0.9563$^\dagger$ \\[3pt]
+  & 0.7711$^\dagger$ & 0.7764$^\dagger$ \\[3pt]
 
 \midrule
 \multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(Qwen 2.5-7B)}}}
   & Qwen2.5-7B-Instruct QLoRA --- LLM only
-  & 0.9364$^\dagger$ \\[2pt]
+  & \textbf{0.9542}$^\dagger$ & \textbf{0.9610}$^\dagger$ \\[2pt]
   & Qwen + BGE-M3 FT + CE (full system)
-  & \textbf{0.9455}$^\dagger$ \\[3pt]
+  & 0.9458$^\dagger$ & 0.9513$^\dagger$ \\[3pt]
 
 \midrule
 \textbf{Listwise LLM (Mistral 7B)}
   & Mistral-7B-Instruct QLoRA + retrieval blend ($w_{\text{CE}}{=}0$)
-  & 0.9419$^\dagger$ \\[3pt]
+  & 0.9419$^\dagger$ & 0.9473$^\dagger$ \\[3pt]
 
 \midrule
 \textbf{Listwise LLM (Teuken 7B)}
   & Teuken-7B-Instruct QLoRA + retrieval blend ($w_{\text{CE}}{=}0$)
-  & \emph{pending$^\dagger$} \\[3pt]
+  & \emph{pending$^\dagger$} & \emph{pending$^\dagger$} \\[3pt]
 
 \midrule
 \multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(DeepSeek-R1)}}}
   & DeepSeek-R1-Distill-Qwen-7B QLoRA --- LLM only
-  & \emph{pending$^\dagger$} \\[2pt]
+  & 0.4383$^\dagger$ & 0.4414$^\dagger$ \\[2pt]
   & DeepSeek + BGE-M3 FT ($w_{\text{CE}}{=}0$)
-  & 0.6543$^{\dagger*}$ \\[3pt]
+  & 0.6244$^\dagger$ & 0.6285$^\dagger$ \\[3pt]
 
 \midrule
 \multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(Llama 3.1-8B)}}}
   & Llama-3.1-8B-Instruct QLoRA --- LLM only
-  & \emph{pending$^\dagger$} \\[2pt]
+  & 0.0900$^\dagger$ & 0.0914$^\dagger$ \\[2pt]
   & Llama + BGE-M3 FT ($w_{\text{CE}}{=}0$)
-  & 0.3738$^{\dagger*}$ \\[3pt]
+  & 0.3695$^\dagger$ & 0.3746$^\dagger$ \\[3pt]
 
 \midrule
 \multirow{2}{*}{\shortstack[l]{\textbf{Listwise LLM}\\\textbf{(GLM-4-9B)}}}
   & GLM-4-9B-Chat QLoRA --- LLM only
-  & \emph{pending$^\dagger$} \\[2pt]
+  & \emph{pending$^\dagger$} & \emph{pending$^\dagger$} \\[2pt]
   & GLM + BGE-M3 FT ($w_{\text{CE}}{=}0$)
-  & \emph{pending$^\dagger$} \\[3pt]
+  & \emph{pending$^\dagger$} & \emph{pending$^\dagger$} \\[3pt]
 
 \midrule
 \multicolumn{2}{l}{\emph{Reference --- full competition data
-  (\texttt{train\_public.csv}, 16\,030 ex.)}} & \\[1pt]
+  (\texttt{train\_public.csv}, 16\,030 ex.)}} & & \\[1pt]
   & BGE-M3 original hybrid (no FT, no CE)
-  & 0.7456$^\ddagger$ \\[1pt]
+  & 0.7456$^\ddagger$ & -- \\[1pt]
   & BGE-M3 FT + CE + LLM (full system)
-  & 0.7593$^\ddagger$ \\
+  & 0.7593$^\ddagger$ & -- \\
 
 \bottomrule
-\multicolumn{3}{@{}p{0.97\textwidth}@{}}{%
+\multicolumn{4}{@{}p{0.97\textwidth}@{}}{%
 \footnotesize
-$*$ Preliminary --- CE inconsistency in job~19870
-($w_{\text{CE}}{=}0.2$ for DeepSeek/Llama vs.\ $w_{\text{CE}}{=}0$ for Qwen);
-clean rerun via \texttt{eval\_llm\_models.sbatch} pending.
+Updated from \texttt{logs/eval\_ablation\_20251.out} and
+\texttt{logs/eval\_llm\_models\_20431.out}.
+GLM rows remain pending because job~20251 ended before GLM completion.
 Teuken comparison run (\texttt{train\_cmp\_teuken\_20432}) was still in
 progress on 2026-04-21.
 }
