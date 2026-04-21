@@ -1,8 +1,9 @@
 \documentclass[a4paper,11pt,twocolumn,twoside]{article}
 
 \usepackage{graphicx}
-\usepackage{SEPLN_latex/sepln}
-\usepackage{SEPLN_latex/fullname}
+\usepackage{float}
+\usepackage{sepln}
+\usepackage{fullname}
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage[T1]{fontenc}
@@ -481,45 +482,48 @@ inference over 4{,}912 test examples: 51\,min (4 GPUs).
 
 \subsection{Main Results and Comparison}
 
-Table~\ref{tab:main} summarises the main development stages. Because some early
+Table~\ref{tab:ablation} summarises the main development stages. Because some early
 experiments were run on the initial preview split and later experiments on the
 full 16{,}030-example release, the table is intended as a methodological
 progression rather than a fully controlled ablation. Rows marked TBD correspond
 to approaches that were explored but still require final reproduced metrics
 under the same split.
 
-\begin{table*}[t]
-  \centering
-  \caption{Development-stage comparison. The Qwen rows correspond to the final
-    listwise QLoRA approach; earlier systems document the experimental path.}
-  \label{tab:main}
-  \begin{tabular}{p{3.0cm}p{4.2cm}ccc}
-    \toprule
-    \textbf{Approach} & \textbf{Evidence / split}               &
-    \textbf{PA-nDCG}  & \textbf{Top-1}                          & \textbf{Macro F1}                    \\
-    \midrule
-    TF-IDF lexical ranking
-                      & Initial 100/50 preview split
-                      & 0.8258                                  & 83.0\%            & ---              \\
-    Sequence-to-sequence generation
-                      & Preliminary generation baseline
-                      & TBD                                     & TBD               & ---              \\
-    BGE-M3 bi-encoder
-                      & Retrieval baseline, reproduced artifact
-                      & 0.7456                                  & 75.1\%            & ---              \\
-    Bi-encoder + cross-encoder fusion
-                      & Full labelled-set diagnostic
-                      & 0.7593                                  & 76.5\%            & $\sim$0.72       \\
-    Qwen2.5-7B QLoRA
-                      & Internal validation, 3{,}206 examples
-                      & 0.9401                                  & 94.6\%            & ---              \\
-    \midrule
-    \textbf{Qwen2.5-7B QLoRA submission}
-                      & \textbf{Official validation}
-                      & \textbf{0.9455}                         & \textbf{95.1\%}   & \textbf{95.07\%} \\
-    \bottomrule
-  \end{tabular}
-\end{table*}
+\input{ablation_table.tex}
+
+
+% \begin{table*}[t]
+%   \centering
+%   \caption{Development-stage comparison. The Qwen rows correspond to the final
+%     listwise QLoRA approach; earlier systems document the experimental path.}
+%   \label{tab:main}
+%   \begin{tabular}{p{3.0cm}p{4.2cm}ccc}
+%     \toprule
+%     \textbf{Approach} & \textbf{Evidence / split}               &
+%     \textbf{PA-nDCG}  & \textbf{Top-1}                          & \textbf{Macro F1}                    \\
+%     \midrule
+%     TF-IDF lexical ranking
+%                       & Initial 100/50 preview split
+%                       & 0.8258                                  & 83.0\%            & ---              \\
+%     Sequence-to-sequence generation
+%                       & Preliminary generation baseline
+%                       & TBD                                     & TBD               & ---              \\
+%     BGE-M3 bi-encoder
+%                       & Retrieval baseline, reproduced artifact
+%                       & 0.7456                                  & 75.1\%            & ---              \\
+%     Bi-encoder + cross-encoder fusion
+%                       & Full labelled-set diagnostic
+%                       & 0.7593                                  & 76.5\%            & $\sim$0.72       \\
+%     Qwen2.5-7B QLoRA
+%                       & Internal validation, 3{,}206 examples
+%                       & 0.9401                                  & 94.6\%            & ---              \\
+%     \midrule
+%     \textbf{Qwen2.5-7B QLoRA submission}
+%                       & \textbf{Official validation}
+%                       & \textbf{0.9455}                         & \textbf{95.1\%}   & \textbf{95.07\%} \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table*}
 
 The key transition is from independent article--headline scoring to supervised
 listwise generation. The remote Qwen evaluation artifact reports PA-nDCG
