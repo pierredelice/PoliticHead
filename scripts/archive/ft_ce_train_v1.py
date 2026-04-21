@@ -17,7 +17,7 @@ from sentence_transformers import SentenceTransformer
 from FlagEmbedding import BGEM3FlagModel
 
 BASE          = '/zfs-home/202301034C'
-CE_BASE       = "BAAI/bge-reranker-v2-m3"
+CE_BASE       = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
 CE_SAVE_PATH  = BASE + '/PoliticsHead/ft_ce_lora'
 BGEM3_FT_PATH = BASE + '/PoliticsHead/ft_bgem3_lora'
 RESULTS_FILE  = BASE + '/PoliticsHead/ft_ce_results.json'
@@ -169,7 +169,7 @@ del ce_model, ce_base; gc.collect(); torch.cuda.empty_cache()
 # ── Reload bi-encoder for weight sweep ───────────────────────────────────────
 print("\nReloading bi-encoder for weight sweep...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
-orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, devices=["cuda:0"])
+orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, devices=["cuda:0"])
 
 def ft_scores(body, titles):
     q = ft_model.encode([f"query: {body}"], normalize_embeddings=True)

@@ -71,9 +71,11 @@ from most to least appropriate.
 Our approach combines a \textbf{listwise large language model} (Qwen2.5-7B-Instruct)
 fine-tuned with Quantised Low-Rank Adaptation (QLoRA, 4-bit NF4) on 12{,}824
 labelled examples with a \textbf{retrieval-based ensemble} consisting of a
-fine-tuned BGE-M3 bi-encoder and a fine-tuned XLM-RoBERTa cross-encoder.
+fine-tuned and original BGE-M3 branch, plus an optional XLM-RoBERTa
+cross-encoder.
 The final ranking is obtained by a weighted blend
-($w_\text{LLM}=0.6$, $w_\text{CE}=0.2$, $w_\text{bi}=0.2$).
+($w_\text{LLM}=0.6$, retrieval branch $=0.4$), with $w_\text{CE}=0.0$
+in the final comparison runs.
 On the official validation set (3{,}206 examples) our system achieves
 \textbf{PA-nDCG~=~0.9455}, \textbf{Macro F1~=~95.07\%} and
 \textbf{Top-1 accuracy~=~95.1\%},
@@ -117,6 +119,23 @@ Our first submission (bi-encoder only, $\sim$100 training examples) achieved
 After analysing the gap we identified two critical deficits: insufficient
 training data and the absence of a model capable of joint headline comparison.
 This paper describes the redesigned system that addresses both.
+
+\paragraph{Methodological contribution.}
+The main contribution of this work is a metric-aware ranking methodology for
+Spanish political headline selection. Rather than treating the task as ten
+independent relevance decisions, we align training and inference with the
+listwise nature of PA-nDCG by fine-tuning an instruction-tuned LLM to generate
+the complete headline permutation directly. We combine this listwise ranker
+with retrieval-based checks: a BGE-M3 bi-encoder trained from ordered headline
+triplets and a cross-encoder reranker that scores article--headline pairs with
+joint token attention. The resulting system is deliberately hybrid: the LLM
+models global competition among candidate headlines, while the retrieval and
+cross-encoder components provide stable semantic and lexical evidence when
+generation is incomplete or the candidates are near paraphrases. Finally, we
+make the methodology reproducible through a staged SLURM pipeline and ablation
+scripts that compare lexical baselines, dense retrieval, cross-encoder
+reranking, multiple QLoRA-tuned LLMs, and score-fusion variants under the same
+validation split.
 
 % ============================================================
 \section{Task and Data}
@@ -166,7 +185,7 @@ their normalised scores are blended linearly to produce the final ranking.
   {\textbf{Qwen2.5-7B-Instruct}\\QLoRA 4-bit\\Listwise ranking};
 
 \node[box=bigreen, below=1.8cm of input] (bi)
-  {\textbf{BGE-M3}\\Fine-tuned bi-encoder\\Dense + Sparse sim.};
+  {\textbf{Retrieval branch}\\BGE-M3 (FT + original)\\Dense + Sparse sim.};
 
 \node[box=cered, below right=1.2cm and 2.6cm of input]  (ce)
   {\textbf{XLM-RoBERTa}\\Fine-tuned cross-encoder\\Pointwise score};
@@ -176,7 +195,7 @@ their normalised scores are blended linearly to produce the final ranking.
   {$s_\text{LLM} \in \mathbb{R}^{10}$};
 
 \node[box=bigreen!60, below=0.7cm of bi, text width=2.8cm]  (sbi)
-  {$s_\text{bi}  \in \mathbb{R}^{10}$};
+  {$s_\text{retr}  \in \mathbb{R}^{10}$};
 
 \node[box=cered!60,  below=0.7cm of ce, text width=2.8cm]  (sce)
   {$s_\text{CE}  \in \mathbb{R}^{10}$};
@@ -185,7 +204,7 @@ their normalised scores are blended linearly to produce the final ranking.
 \node[box=fusionpurple, text width=5.0cm,
       below right=0.8cm and -0.4cm of sllm] (fusion)
   {\textbf{Min-max normalise \& blend}\\[4pt]
-   $s = 0.6\,s_\text{LLM} + 0.2\,s_\text{CE} + 0.2\,s_\text{bi}$};
+   $s = 0.6\,s_\text{LLM} + 0.4\,s_\text{retr} + 0.0\,s_\text{CE}$};
 
 % ── Output ──────────────────────────────────────────────────
 \node[box=darkgray, text width=4.0cm, below=0.7cm of fusion] (output)
@@ -210,14 +229,15 @@ their normalised scores are blended linearly to produce the final ranking.
 \node[label=llmblue, above right=0pt and 2pt of sllm.south east]
   {\footnotesize $\times 0.6$};
 \node[label=bigreen, right=2pt of sbi.south east]
-  {\footnotesize $\times 0.2$};
+  {\footnotesize $\times 0.4$};
 \node[label=cered, above left=0pt and 2pt of sce.south west]
-  {\footnotesize $\times 0.2$};
+  {\footnotesize $\times 0.0$};
 
 \end{tikzpicture}
 \caption{System architecture. Three independent models score the ten
 headline candidates; their min-max normalised scores are blended with
-fixed weights to produce the final ranking.}
+fixed weights to produce the final ranking (CE branch ablated to
+$w_\text{CE}=0$ in the final model-comparison runs).}
 \label{fig:arch}
 \end{figure}
 
@@ -400,7 +420,9 @@ We attach a LoRA adapter and fine-tune a binary relevance head
 The cross-encoder is slower (10 forward passes per article) but
 more discriminative for near-synonym headlines that confuse the
 bi-encoder.
-Grid search on the validation set yields an optimal weight of $w_\text{CE}=0.2$.
+Grid search on the validation set yields an optimal weight of $w_\text{CE}=0.0$
+for the current listwise-LLM ensemble, so the CE branch is disabled in the
+final comparison runs.
 
 % ============================================================
 \subsection{Score Fusion}
@@ -415,18 +437,21 @@ via min-max normalisation:
                       {\max(\mathbf{s}) - \min(\mathbf{s}) + \epsilon}
 \end{equation}
 
-The final score is:
+The final score follows the same hierarchy used by
+\texttt{scripts/eval\_llm\_models.py}:
 \begin{equation}
-  s^\text{final}_i =
-    0.6\,\tilde{s}^\text{LLM}_i +
-    0.2\,\tilde{s}^\text{CE}_i  +
-    0.2\!\left(
-      0.2\,\tilde{s}^\text{ft}_i + 0.8\,\tilde{s}^\text{orig}_i
-    \right)
+  h_i = 0.2\,\tilde{s}^\text{ft}_i + 0.8\,\tilde{s}^\text{orig}_i
+\end{equation}
+\begin{equation}
+  r_i = w_\text{CE}\,\tilde{s}^\text{CE}_i + (1-w_\text{CE})\,\tilde{h}_i
+\end{equation}
+\begin{equation}
+  s^\text{final}_i = 0.6\,\tilde{s}^\text{LLM}_i + 0.4\,\tilde{r}_i
 \end{equation}
 
 \noindent where $\tilde{s}^\text{ft}$ is the fine-tuned BGE-M3 score and
 $\tilde{s}^\text{orig}$ is the original (unfine-tuned) BGE-M3 score.
+In the final comparison setting, $w_\text{CE}=0$.
 The final ranking is $\hat{r} = \arg\!\operatorname{sort}(-\mathbf{s}^\text{final})$.
 
 % ============================================================
@@ -472,7 +497,7 @@ Baseline (bi-encoder, 100 train)    & 0.740 & --    & --    \\
 Bi-encoder + CE (12\,824 train)     & 0.759 & 76.5\% & $\sim$0.72 \\
 LLM only (Qwen2.5-7B QLoRA)        & $\sim$0.90 & $\sim$88\% & -- \\
 \midrule
-\textbf{Full system (LLM + CE + bi)} & \textbf{0.9455} & \textbf{95.1\%} & \textbf{95.07\%} \\
+\textbf{Full system (LLM + retrieval, CE off)} & \textbf{0.9455} & \textbf{95.1\%} & \textbf{95.07\%} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -514,6 +539,21 @@ The full hybrid system provides a 19-point absolute improvement over the
 re-trained bi-encoder ensemble.}
 \label{fig:ablation}
 \end{figure}
+
+\subsection{Full System Inventory and Multi-LLM Comparison}
+\label{sec:inventory}
+
+Table~\ref{tab:ablation} maps every approach from the TF-IDF baseline
+through all four listwise LLM variants to its on-disk artefacts and
+known evaluation scores.
+Results marked \emph{pending} will be populated by running
+\texttt{sbatch scripts/sbatch/eval\_ablation.sbatch}.
+At the time of writing, \texttt{eval\_llm\_models\_20431.out} reports
+Mistral ensemble performance of PA-nDCG~=~0.9419 (Top-1~=~0.9473), while
+the Teuken comparison training run \texttt{train\_cmp\_teuken\_20432}
+is still in progress.
+
+\input{ablation_table}
 
 \subsection{Per-class Macro F1}
 

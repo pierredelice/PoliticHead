@@ -25,7 +25,7 @@ N_GPUS         = 4
 LLM_BASE       = "/zfs-home/202301034C/Iberlef2026/Grace/models/Qwen2.5-7B-Instruct"
 LLM_LORA_PATH  = f"{BASE}/ft_qwen_lora"
 BGEM3_FT_PATH  = f"{BASE}/ft_bgem3_lora_large"
-CE_MODEL_NAME  = "BAAI/bge-reranker-v2-m3"
+CE_MODEL_NAME  = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
 CE_LORA_PATH   = f"{BASE}/ft_ce_lora_large"
 CE_RESULTS     = f"{BASE}/ft_ce_results_large.json"
 EVAL_CSV       = f"{BASE}/data/val_large.csv"
@@ -132,7 +132,7 @@ def eval_chunk(rank, chunk_path, temp_output, w_ce):
     # Load bi-encoders
     ft_model_path = BGEM3_FT_PATH if Path(BGEM3_FT_PATH).exists() else f"{BASE}/ft_bgem3_lora"
     ft_model = SentenceTransformer(ft_model_path, device=device)
-    orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, devices=device)
+    orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, devices=device)
 
     # Load CE
     from transformers import XLMRobertaTokenizerFast, XLMRobertaForSequenceClassification

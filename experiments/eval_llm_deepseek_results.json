@@ -1,0 +1,9 @@
+{
+  "model": "deepseek",
+  "lora": "/zfs-home/202301034C/PoliticHead/PoliticsHead/ft_deepseek_r1_lora",
+  "pa_ndcg": 0.6543,
+  "top1_acc": 0.6585,
+  "n": 3206,
+  "w_ce": 0.2,
+  "w_llm": 0.6
+}

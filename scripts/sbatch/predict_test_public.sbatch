@@ -5,7 +5,6 @@
 #SBATCH --partition=gpu2            # adjust to your cluster's GPU partition
 #SBATCH --account=gpu
 #SBATCH --gres=gpu:4
-#SBATCH --mem=64G
 #SBATCH --cpus-per-task=8
 #SBATCH --time=04:00:00
 

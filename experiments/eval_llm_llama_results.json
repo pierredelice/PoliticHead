@@ -1,0 +1,9 @@
+{
+  "model": "llama",
+  "lora": "/zfs-home/202301034C/PoliticHead/PoliticsHead/ft_llama3_1_lora",
+  "pa_ndcg": 0.3738,
+  "top1_acc": 0.379,
+  "n": 3206,
+  "w_ce": 0.2,
+  "w_llm": 0.6
+}

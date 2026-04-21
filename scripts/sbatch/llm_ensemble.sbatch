@@ -5,7 +5,6 @@
 #SBATCH --partition=gpu2
 #SBATCH --account=gpu
 #SBATCH --gres=gpu:1          # 1 GPU for local Qwen2.5-7B-Instruct (4-bit ~5GB)
-#SBATCH --mem=24G
 #SBATCH --cpus-per-task=8
 #SBATCH --time=120:00:00
 

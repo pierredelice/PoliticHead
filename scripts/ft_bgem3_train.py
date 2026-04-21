@@ -22,7 +22,7 @@ TRIPLET_FILE = _args.triplets  if _args.triplets.startswith('/')  else BASE + '/
 EVAL_FILE    = _args.eval_file if _args.eval_file.startswith('/') else BASE + '/PoliticsHead/' + _args.eval_file
 DEV_CSV      = _args.dev_csv   if _args.dev_csv.startswith('/')   else BASE + '/PoliticsHead/' + _args.dev_csv
 TRAIN_CSV    = _args.train_csv if _args.train_csv.startswith('/') else BASE + '/PoliticsHead/' + _args.train_csv
-DEVICE       = "cuda"
+DEVICE       = "cuda:0"
 ALPHA        = 0.9
 TITLE_COLS   = [f"title_{i}" for i in range(1, 11)]
 W_DENSE, W_SPARSE = 0.9, 0.1
@@ -81,7 +81,7 @@ if not Path(MODEL_PATH).exists():
     random.seed(42); random.shuffle(data)
     print(f"Training on {len(data):,} triplets...")
 
-    model = SentenceTransformer("BAAI/bge-m3", device=DEVICE)
+    model = SentenceTransformer("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", device=DEVICE)
     lora_cfg = LoraConfig(
         task_type=TaskType.FEATURE_EXTRACTION,
         inference_mode=False, r=4, lora_alpha=8,
@@ -125,7 +125,7 @@ else:
 print("Loading fine-tuned BGE-M3 (SentenceTransformer)...")
 ft_model = SentenceTransformer(MODEL_PATH, device=DEVICE)
 print("Loading original BGE-M3 (BGEM3FlagModel)...")
-orig_bge = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, 
+orig_bge = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, 
                           device=["cuda:0"])
 
 def ft_scores(body, titles):

@@ -75,6 +75,65 @@ tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)
 tokenizer.pad_token    = tokenizer.eos_token
 tokenizer.padding_side = "right"
 
+def render_chat(messages, add_generation_prompt: bool = False) -> str:
+    """Render native chat templates, with a plain fallback for models without one."""
+    def _without_system(msgs):
+        system = [str(m.get("content", "")).strip()
+                  for m in msgs if m.get("role") == "system"]
+        out = [dict(m) for m in msgs if m.get("role") != "system"]
+        system_txt = "\n\n".join([s for s in system if s]).strip()
+        if system_txt:
+            for i, m in enumerate(out):
+                if m.get("role") == "user":
+                    out[i]["content"] = f"{system_txt}\n\n{m.get('content', '')}".strip()
+                    break
+            else:
+                out.insert(0, {"role": "user", "content": system_txt})
+        return out
+
+    def _strict_alternating(msgs):
+        seq = []
+        for m in _without_system(msgs):
+            role = str(m.get("role", "")).strip().lower()
+            if role not in {"user", "assistant"}:
+                continue
+            text = str(m.get("content", "") or "").strip()
+            if not seq:
+                if role != "user":
+                    continue
+                seq.append({"role": "user", "content": text})
+                continue
+            if seq[-1]["role"] == role:
+                prev = seq[-1]["content"]
+                seq[-1]["content"] = f"{prev}\n\n{text}".strip() if text else prev
+            else:
+                seq.append({"role": role, "content": text})
+
+        if not seq:
+            seq = [{"role": "user", "content": ""}]
+        if add_generation_prompt and seq[-1]["role"] != "user":
+            seq.append({"role": "user", "content": ""})
+        return seq
+
+    if getattr(tokenizer, "chat_template", None):
+        for candidate in (messages, _without_system(messages), _strict_alternating(messages)):
+            try:
+                return tokenizer.apply_chat_template(
+                    candidate,
+                    tokenize=False,
+                    add_generation_prompt=add_generation_prompt)
+            except Exception:
+                continue
+
+    blocks = []
+    role_names = {"system": "Sistema", "user": "Usuario", "assistant": "Respuesta"}
+    for message in _without_system(messages):
+        role = role_names.get(message["role"], message["role"].title())
+        blocks.append(f"{role}:\n{message['content']}")
+    if add_generation_prompt:
+        blocks.append("Respuesta:\n")
+    return "\n\n".join(blocks)
+
 # ── Dataset ────────────────────────────────────────────────────────────────────
 class RankingDataset(TorchDataset):
     """
@@ -89,13 +148,16 @@ class RankingDataset(TorchDataset):
 
     def __getitem__(self, idx):
         row = self.rows.iloc[idx]
+        answer = str(row.get("y_true", "")).strip()
 
-        full = tokenizer.apply_chat_template(
-            make_messages(row, include_answer=True),
-            tokenize=False, add_generation_prompt=False)
-        prompt = tokenizer.apply_chat_template(
-            make_messages(row, include_answer=False),
-            tokenize=False, add_generation_prompt=True)
+        full = render_chat(make_messages(row, include_answer=True),
+                           add_generation_prompt=False)
+        answer_start = full.rfind(answer)
+        if answer_start < 0:
+            prompt = render_chat(make_messages(row, include_answer=False),
+                                 add_generation_prompt=True)
+        else:
+            prompt = full[:answer_start]
 
         full_ids   = tokenizer(full,   truncation=True, max_length=MAX_SEQ_LEN,
                                return_tensors="pt").input_ids[0]

@@ -21,7 +21,7 @@ from FlagEmbedding import BGEM3FlagModel
 BASE          = "/zfs-home/202301034C/PoliticHead/PoliticsHead"
 N_GPUS        = 4
 BGEM3_FT_PATH = f"{BASE}/ft_bgem3_lora"
-CE_MODEL_NAME = "BAAI/bge-reranker-v2-m3"
+CE_MODEL_NAME = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
 CE_LORA_PATH  = f"{BASE}/ft_ce_lora"
 CE_RESULTS    = f"{BASE}/ft_ce_results.json"
 TEST_CSV      = f"{BASE}/test_public/test_public.csv"
@@ -87,7 +87,7 @@ def predict_chunk(rank, chunk_path, temp_output, w_ce):
     # ── Phase 2: Bi-encoder ───────────────────────────────────────────────────
     print(f"[GPU {rank}] Loading bi-encoders...", flush=True)
     ft_model = SentenceTransformer(BGEM3_FT_PATH, device=device)
-    orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, devices=device)
+    orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, devices=device)
 
     def ft_scores(body, titles):
         q = ft_model.encode([f"query: {body}"],                  normalize_embeddings=True)

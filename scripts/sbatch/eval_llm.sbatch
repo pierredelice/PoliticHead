@@ -5,12 +5,13 @@
 #SBATCH --partition=gpu2
 #SBATCH --account=gpu
 #SBATCH --gres=gpu:3
-#SBATCH --mem=96G
 #SBATCH --cpus-per-task=16
-#SBATCH --time=120:00:00
 
-source "$(conda info --base)/etc/profile.d/conda.sh"
+CONDA_BASE=/zfs-home/202301034C/anaconda3
+source "$CONDA_BASE/etc/profile.d/conda.sh"
 conda activate semeval-qa311
+echo "Using Python: $(which python)"
+python --version
 
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1

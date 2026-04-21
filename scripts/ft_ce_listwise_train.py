@@ -10,7 +10,7 @@ Key difference from v2 (pairwise):
   - Multi-window article scoring at inference (3 windows, take max)
   - Full cuda utilization: batched 10-title forward pass every training step
 """
-import json, math, random, numpy as np, pandas as pd, torch
+import argparse, json, math, random, numpy as np, pandas as pd, torch
 import torch.nn as nn
 import torch.nn.functional as F
 from pathlib import Path
@@ -22,15 +22,23 @@ from peft import get_peft_model, LoraConfig, TaskType, PeftModel
 from sentence_transformers import SentenceTransformer
 from FlagEmbedding import BGEM3FlagModel
 
+_PH = "/zfs-home/202301034C/PoliticHead/PoliticsHead"
+_p = argparse.ArgumentParser()
+_p.add_argument("--train_csv",  default=f"{_PH}/data/train_large.csv")
+_p.add_argument("--dev_csv",    default=f"{_PH}/data/val_large.csv")
+_p.add_argument("--model_out",  default=f"{_PH}/ft_ce_listwise_lora")
+_p.add_argument("--bgem3_path", default=f"{_PH}/ft_bgem3_lora")
+_p.add_argument("--results",    default=f"{_PH}/experiments/ft_ce_listwise_results.json")
+_args = _p.parse_args()
+
 # ── Config ─────────────────────────────────────────────────────────────────────
 DEVICE          = "cuda"
-BASE            = "/zfs-home/202301034C"
-CE_BASE         = "BAAI/bge-reranker-v2-m3"
-CE_SAVE_PATH    = BASE + "/PoliticsHead/ft_ce_listwise_lora"
-BGEM3_FT_PATH   = BASE + "/PoliticsHead/ft_bgem3_lora"
-RESULTS_FILE    = BASE + "/PoliticsHead/ft_ce_listwise_results.json"
-TRAIN_CSV       = BASE + "/PoliticsHead/train_public.csv"
-DEV_CSV         = BASE + "/PoliticsHead/dev_public.csv"
+CE_BASE         = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
+CE_SAVE_PATH    = _args.model_out
+BGEM3_FT_PATH   = _args.bgem3_path
+RESULTS_FILE    = _args.results
+TRAIN_CSV       = _args.train_csv
+DEV_CSV         = _args.dev_csv
 ALPHA           = 0.9
 TITLE_COLS      = [f"title_{i}" for i in range(1, 11)]
 W_DENSE, W_SPARSE = 0.9, 0.1
@@ -93,7 +101,7 @@ print(f"Train: {len(train_df)} | Dev: {len(dev_df)}")
 # ── Identify hard training cases using BGE-M3 only ────────────────────────────
 print("Identifying hard training cases...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
-orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, 
+orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, 
                            devices=["cuda:0"])
 
 def ft_scores(body, titles):
@@ -292,7 +300,7 @@ print(f"cuda after CE inference: {torch.cuda.memory_allocated()/1e9:.2f} GB")
 # ── Reload bi-encoder ──────────────────────────────────────────────────────────
 print("\nReloading bi-encoder for weight sweep...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
-orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, 
+orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, 
                            devices=["cuda:0"])
 
 # ── Weight sweep ───────────────────────────────────────────────────────────────

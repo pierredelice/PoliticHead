@@ -22,7 +22,7 @@ os.environ["CUDA_VISIBLE_DEVICES"] = "0"   # force single GPU, disables multipro
 # ── Config ─────────────────────────────────────────────────────────────────────
 DEVICE          = "cuda"
 BASE            = "/zfs-home/202301034C"
-CE_BASE         = "BAAI/bge-reranker-v2-m3"
+CE_BASE         = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
 
 _p = argparse.ArgumentParser()
 _p.add_argument("--train_csv",  default=BASE + "/PoliticsHead/train_public.csv")
@@ -103,7 +103,7 @@ print(f"Train: {len(train_df)} | Dev: {len(dev_df)}")
 # ── Identify hard training cases using BGE-M3 only (no dev data) ───────────────
 print("Identifying hard training cases with BGE-M3 bi-encoder...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
-orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, devices=["cuda:0"])
+orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, devices=["cuda:0"])
 
 def ft_scores(body, titles):
     q = ft_model.encode([f"query: {body}"],    normalize_embeddings=True)
@@ -284,7 +284,7 @@ print(f"CUDA after CE inference: {torch.cuda.memory_allocated()/1e9:.2f} GB")
 # ── Reload bi-encoder ──────────────────────────────────────────────────────────
 print("\nReloading bi-encoder for weight sweep...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
-orig_bge  = BGEM3FlagModel("BAAI/bge-m3", use_fp16=False)
+orig_bge  = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=False)
 
 # ── Weight sweep ───────────────────────────────────────────────────────────────
 BASELINE = 0.9764

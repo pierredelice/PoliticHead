@@ -6,6 +6,9 @@ ft_bgem3_lora_large/
 ft_ce_lora/
 ft_ce_lora_large/
 ft_ce_listwise_lora/
+ft_*_lora/
+ft_*_lora_full/
+**/checkpoint-*/
 *.safetensors
 *.bin
 *.pt
@@ -20,6 +23,7 @@ test_public/
 *.tsv
 *.parquet
 *.jsonl
+*.json
 
 # ── Large intermediate JSON (triplets, cache) ─────────────
 ft_bgem3_triplets*.json
@@ -29,6 +33,10 @@ llm_ensemble_cache.json
 # ── Logs ─────────────────────────────────────────────────
 logs/
 *.log
+slurm-*.out
+slurm-*.err
+*.out
+*.err
 
 # ── Temp / chunk files ───────────────────────────────────
 tmp_*.csv

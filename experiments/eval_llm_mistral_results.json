@@ -1,0 +1,9 @@
+{
+  "model": "mistral",
+  "lora": "/zfs-home/202301034C/PoliticHead/PoliticsHead/ft_mistral7b_lora",
+  "pa_ndcg": 0.9419,
+  "top1_acc": 0.9473,
+  "n": 3206,
+  "w_ce": 0.0,
+  "w_llm": 0.6
+}

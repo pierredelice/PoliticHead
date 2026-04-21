@@ -1,0 +1,9 @@
+{
+  "model": "qwen",
+  "lora": "/zfs-home/202301034C/PoliticHead/PoliticsHead/ft_qwen_lora",
+  "pa_ndcg": 0.9401,
+  "top1_acc": 0.9457,
+  "n": 3206,
+  "w_ce": 0.0,
+  "w_llm": 0.6
+}

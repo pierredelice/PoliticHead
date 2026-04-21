@@ -5,7 +5,6 @@
 #SBATCH --partition=gpu2
 #SBATCH --account=gpu
 #SBATCH --gres=gpu:4
-#SBATCH --mem=96G
 #SBATCH --cpus-per-task=8
 #SBATCH --time=06:00:00
 

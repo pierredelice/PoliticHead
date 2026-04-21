@@ -8,7 +8,7 @@ from FlagEmbedding import BGEM3FlagModel
 DEVICE        = "cuda"
 BASE          = "/zfs-home/202301034C"
 BGEM3_FT_PATH = BASE + "/PoliticsHead/ft_bgem3_lora"
-CE_MODEL_NAME = "BAAI/bge-reranker-v2-m3"
+CE_MODEL_NAME = "/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-reranker"
 CE_LORA_PATH  = BASE + "/PoliticsHead/ft_ce_lora"
 CE_RESULTS    = BASE + "/PoliticsHead/ft_ce_results.json"
 DEV_CSV       = BASE + "/PoliticsHead/dev_public.csv"
@@ -86,7 +86,7 @@ if ce_available and w_ce > 0.0:
 print("Loading fine-tuned BGE-M3 (SentenceTransformer)...")
 ft_model = SentenceTransformer(BGEM3_FT_PATH, device=DEVICE)
 print("Loading original BGE-M3 (BGEM3FlagModel)...")
-orig_bge = BGEM3FlagModel("BAAI/bge-m3", use_fp16=True, devices=["cuda:3"])
+orig_bge = BGEM3FlagModel("/zfs-home/202301034C/Iberlef2026/Grace/models/baai-bge-m3", use_fp16=True, devices=["cuda:3"])
 
 def ft_scores(body, titles):
     q = ft_model.encode([f"query: {body}"],    normalize_embeddings=True)
