@@ -425,10 +425,11 @@ sequence length 2{,}048; BFloat16; best checkpoint by validation loss.
 
 \paragraph{Inference.}
 The model generates up to 80 tokens with greedy decoding for all llms except
-the DeepSeek-R1-Distill-Qwen-7b model where we accepted 512 tokens. The output is parsed with
-regular expressions (\texttt{t\textbackslash d+}) to extract the ranked identifiers (t1 t2 ... t10); any missing identifiers are appended to guarantee
-a complete permutation. Position is converted to a score: $s_i = (10 -
-  \text{rank}(t_i))/9$.
+the DeepSeek-R1-Distill-Qwen-7b model where we accepted 512 tokens. The output
+is parsed with regular expressions (\texttt{t\textbackslash d+}) to extract the
+ranked identifiers (t1 t2 ... t10); any missing identifiers are appended to
+guarantee a complete permutation. Position is converted to a score: $s_i = (10
+  - \text{rank}(t_i))/9$.
 
 \subsection{Comparative Bi-Encoder Baseline}
 \label{sec:bienc}
@@ -520,25 +521,21 @@ ranker described in Figure~\ref{fig:arch}.
 \label{sec:setup}
 
 \paragraph{Hardware and software.}
-Experiments run on a SLURM HPC cluster with 4$\times$NVIDIA A100-SXM4-80\,GB.
-Multi-GPU inference uses Python \texttt{multiprocessing} with the
-\texttt{spawn} method; each process binds to one GPU via
-\texttt{torch.cuda.set\_device}. Software: HuggingFace \texttt{transformers}
-5.x, \texttt{peft} (LoRA/QLoRA), \texttt{bitsandbytes} (4-bit quantisation),
-\texttt{FlagEmbedding} 1.3.5 (BGE-M3), Python 3.11, Conda environment
-\texttt{semeval-qa311}. The cluster operates in offline mode
-(\texttt{HF\_HUB\_OFFLINE=1}); all model weights are pre-downloaded.
+We use SLURM HPC cluster with 4$\times$NVIDIA A100-SXM4-80\,GB. Multi-GPU
+inference uses Python. All models are open source downloaded from HuggingFace,
+we use QLoRA transformation to enable efficient fine-tuning (4-bit
+quantisation).
 
 \paragraph{Data splits.}
 We use the 80/20 partition of the 16{,}030-example full dataset: 12{,}824 for
-training and 3{,}206 for validation. Hyperparameter search (blend weights, LoRA
+training and 3{,}206 for validation. Hyperparameter search (blend weights, QLoRA
 ranks, learning rates) is conducted exclusively on the validation set. Final
-predictions on the 4{,}912-example test set are submitted once, without
-re-tuning on validation results.
+predictions on the 4{,}912 unlabelled example test set are used to
+submit our results, where we obtained 0{,}928 as the score.
 
-\paragraph{Training time.}
-QLoRA fine-tuning of Qwen2.5-7B: 4\,h\,52\,min (2{,}406 steps, 1 GPU). LLM
-inference over 4{,}912 test examples: 51\,min (4 GPUs).
+% \paragraph{Training time.}
+% QLoRA fine-tuning of Qwen2.5-7B: 4\,h\,52\,min (2{,}406 steps, 1 GPU). LLM
+% inference over 4{,}912 test examples: 51\,min (4 GPUs).
 
 % ── 6. Results ───────────────────────────────────────────────────────
 \section{Results}
@@ -551,43 +548,9 @@ separating the organiser baseline, literature-derived BGE baselines, and our
 proposed listwise LLM approach. Because some early experiments were run on the
 initial preview split and later experiments on the full 16{,}030-example
 release, the table is intended as a methodological progression rather than a
-fully controlled ablation. Rows marked TBD correspond to approaches that were
-explored but still require final reproduced metrics under the same split.
+fully controlled ablation.
 
 \input{ablation_table.tex}
-
-% \begin{table*}[t]
-%   \centering
-%   \caption{Development-stage comparison. The Qwen rows correspond to the final
-%     listwise QLoRA approach; earlier systems document the experimental path.}
-%   \label{tab:main}
-%   \begin{tabular}{p{3.0cm}p{4.2cm}ccc}
-%     \toprule
-%     \textbf{Approach} & \textbf{Evidence / split}               &
-%     \textbf{PA-nDCG}  & \textbf{Top-1}                          & \textbf{Macro F1}                    \\
-%     \midrule
-%     TF-IDF lexical ranking
-%                       & Initial 100/50 preview split
-%                       & 0.8258                                  & 83.0\%            & ---              \\
-%     Sequence-to-sequence generation
-%                       & Preliminary generation baseline
-%                       & TBD                                     & TBD               & ---              \\
-%     BGE-M3 bi-encoder
-%                       & Retrieval baseline, reproduced artifact
-%                       & 0.7456                                  & 75.1\%            & ---              \\
-%     Bi-encoder + cross-encoder fusion
-%                       & Full labelled-set diagnostic
-%                       & 0.7593                                  & 76.5\%            & $\sim$0.72       \\
-%     Qwen2.5-7B QLoRA
-%                       & Internal validation, 3{,}206 examples
-%                       & 0.9401                                  & 94.6\%            & ---              \\
-%     \midrule
-%     \textbf{Qwen2.5-7B QLoRA submission}
-%                       & \textbf{Official validation}
-%                       & \textbf{0.9455}                         & \textbf{95.1\%}   & \textbf{95.07\%} \\
-%     \bottomrule
-%   \end{tabular}
-% \end{table*}
 
 The key transition is from external retrieval/reranking baselines to supervised
 listwise generation. The strongest literature baseline in
@@ -735,24 +698,29 @@ between train loss (1.001) and eval loss (1.327) indicates mild memorisation.
 
 \begin{table*}[t]
   \centering
-  \caption{QLoRA training metrics per epoch.}
+  \caption{QLoRA eval-loss checkpoints from saved trainer artifacts.
+    Lower is better.}
   \label{tab:epochs}
-  \begin{tabular}{ccccc}
+  \begin{tabular}{lccccc}
     \toprule
-    \textbf{Epoch}              & \textbf{Train loss} & \textbf{Eval loss} &
-    \textbf{Token acc.\ (eval)} & \textbf{Saved?}                                                  \\
+    \textbf{Model}         & \textbf{Epoch 1}   & \textbf{Epoch 2}    &
+    \textbf{Epoch 3}       & \textbf{Best eval} & \textbf{Best epoch}                                                 \\
     \midrule
-    1                           & 1.476               & 1.456              & 68.0\%          &     \\
-    2                           & 1.225               & \textbf{1.313}     & \textbf{71.2\%} & yes \\
-    3                           & 1.001               & 1.327              & 71.5\%          &     \\
+    Qwen2.5-7B             & 1.456              & \textbf{1.313}      & 1.327          & \textbf{1.313} & 2           \\
+    Mistral-7B             & \textbf{1.061}     & 1.081               & 1.064          & \textbf{1.061} & 1           \\
+    DeepSeek-R1-Distill-7B & 0.355              & \textbf{0.319}      & 0.335          & \textbf{0.319} & 2           \\
+    Llama-3.1-8B           & \textbf{0.366}     & 1.063               & 1.053          & \textbf{0.366} & 1           \\
+    GLM-4-9B               & 1.142              & 1.079               & \textbf{1.031} & \textbf{1.031} & 3           \\
+    Salamandra-7B          & 0.350              & \textbf{0.286}      & 0.294          & \textbf{0.286} & 2           \\
+    Teuken-7B              & 0.269              & \textbf{0.260}      & --             & \textbf{0.260} & 2$^\dagger$ \\
     \bottomrule
+    \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run currently available up to epoch 2 (step 1604).}
   \end{tabular}
 \end{table*}
-
 \subsection{Per-class Performance}
 
 Figure~\ref{fig:perclass} shows per-headline-position F1 for the Qwen-only run
-(\texttt{w\_ce=0.0}). Scores range from 0.93 to 0.97, with \texttt{t9} as the
+(\texttt{w\_ce=0.2}). Scores range from 0.93 to 0.97, with \texttt{t9} as the
 strongest class and \texttt{t5}/\texttt{t2} as the weakest.
 
 \begin{figure}[t]
