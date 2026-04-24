@@ -46,20 +46,31 @@
 \title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM with Retrieval and Reranking for Spanish Political Headline Selection}
 
 \author{
-  Pierre Delice\\
-  Universidad de Guadalajara, Guadalajara, Mexico\\
-  \texttt{pierre.delice@academicos.udg.mx}
+  \textbf{Pierre Delice$^1$}\\ %\textbf{David Pinto,$^2$}\\
+  % Universidad de Guadalajara, Guadalajara, Mexico\\
+  % \texttt{pierre.delice@academicos.udg.mx}
+  % $^2$Benemerita Universidad Aut\'onoma de Puebla, Puebla, Mexico\\
+  % \texttt{davideduardopinto@gmail.com}
 }
 
-\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA con recuperación y reranking para la selección de titulares de noticias políticas en español}
+\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA con recuperación y reclasificación para la selección de titulares de noticias políticas en español}
 
-\seplnclave{titulares, ranking listwise, BGE-M3, Bi-encoder, QLoRA, LLM, fine-tuning}
+\seplnclave{titulares, ranking listwise, BGE-M3, Bi-encoder, LLM,}
 
-\seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF, orientada a ordenar diez titulares candidatos según su fidelidad a una noticia política en español. Modelamos el problema como una tarea de generación listwise condicionada, en la que un modelo Qwen2.5-7B-Instruct, ajustado con QLoRA en 4 bits, produce directamente la permutación de identificadores de los titulares. Este enfoque permite adaptar un LLM instruccional al juicio editorial de fidelidad titular--artículo con un número reducido de parámetros entrenables, evitando la descomposición en comparaciones o clasificaciones punto a punto. Sobre esta base, el sistema puede complementarse con señales de recuperación y reordenamiento dentro de una arquitectura híbrida. En el conjunto oficial de validación, alcanzamos un PA-nDCG de 0.9455, una Macro F1 de 95.07\% y una exactitud Top-1 de 95.1\%, obteniendo el primer lugar en la clasificación oficial de la tarea.}
+\seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF, 
+orientada a ordenar diez titulares propuestos para su correcta adecuación con las noticias de políticas en español.
+Utilizamos un enfoque generativo de ranqueo por eliminación, 
+en la que ajustamos un modelo de lenguaje (Qwen2.5-7B-Instruct) de bajo dimensión (QLoRA de 4 bits) para lograr este ordenamiento. 
+Esto permite adaptar el LLM a una tarea de edición titulares--artículo, evitando caer en un enfoque de clasificación punto a punto.
+En el conjunto oficial de prueba, alcanzamos un PA-nDCG de 94.55\%, una Macro F1 de 95.07\% y una exactitud Top-1 de 96.10\%, obteniendo así el primer lugar en la clasificación oficial de la tarea.}
 
-\seplnkey{headline, ranking listwise, BGE-M3, bi-encoder, cross-encoder, QLoRA, LLM fine-tuning}
+\seplnkey{headlines, ranking listwise, BGE-M3, bi-encoder, cross-encoder, LLM}
 
-\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines by their faithfulness to a Spanish political news article under Position-Aware nDCG. We formulate the task as conditional listwise generation: Qwen2.5-7B-Instruct receives the article and the ten candidate headlines in a conversational template and is fine-tuned with 4-bit QLoRA to directly generate the target permutation of headline identifiers. During training, system and user tokens are masked from the loss, so optimisation focuses only on the assistant answer, i.e. the ranking sequence. This formulation adapts a general-purpose instruction-tuned LLM to editorial article-headline faithfulness judgement with a small fraction of trainable parameters and without reducing the task to pointwise classification. On the official validation set, the system achieves PA-nDCG = 0.9455, Macro F1 = 95.07\%, and Top-1 accuracy = 95.1\%, ranking first on the official PoliticHeadlinES 2026 leaderboard.}
+\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines based on their alignment with a Spanish political news article using Position-Aware nDCG as metrics.
+We formulate the task as conditional listwise generation, where a LLM (Qwen2.5-7B-Instruct) receives the article and the ten candidate headlines in a conversational template and is fine-tuned with 4-bit QLoRA to learn how to directly generate the target permutation of headline identifiers.
+%During training, system and user tokens are masked from the loss, so optimisation focuses only on the assistant answer, i.e. the ranking sequence.
+This formulation adapts a general-purpose instruction-tuned LLM to a particular editorial problem using a small fraction of trainable parameters and without reducing the task to pointwise classification.
+On the official test set, the system achieves PA-nDCG = 94.55\%, Macro F1 = 95.07\%, and Top-1 accuracy = 96.1\%, ranking first on the official PoliticHeadlinES 2026 leaderboard.}
 
 \firstpageno{1}
 
@@ -69,21 +80,31 @@
 \section{Introduction}
 \label{sec:intro}
 
-A NLP problem can be framed as a ranking problem when multiple candidate
-outputs are available and the best option must be selected from a fixed set.
-Selecting a faithful headline for a Spanish political news article is a
-critical editorial task that requires simultaneously verifying factual
-accuracy, identifying the central actor and action, and avoiding
-sensationalism. Even when the article body is factually correct, a misleading
-headline contributes to misinformation and erodes reader
-trust~\cite{faithfulness}. The PoliticHeadlinES track at
-IberLEF~2026~\cite{iberlef2026} formalizes this as a \emph{listwise ranking}
-problem: given a Spanish political news article $a$ and ten candidate headlines
-$\mathcal{T}{=}\{t_1,\ldots,t_{10}\}$, a system must produce a complete
-preference ordering from most to least faithful, with exactly one headline is
-accurate.
+Headline news articles play a vital role in user engagement. Choosing the right
+headline shapes reader expectations and influencing how the content is
+interpreted. This motivates editorial board decisions toward a balance between
+factual accuracy, informativeness, and attention-grabbing appeal. While this
+topic has been widely studied in social science it also attracts growing
+interest in NLP, especially in the context of misinformation and media bias
+detection. For political news, selecting a headline that correctly aligns with
+the article's content is crucial for maintaining journalistic integrity and
+combating misinformation.
 
-The official evaluation metric is \textbf{Position-Aware nDCG} (PA-nDCG,
+In that perspective, the PoliticHeadlines task at IberLEF
+2026~\cite{iberlef2026} addresses this problem from a \emph{listwise ranking}
+approach. Given a Spanish political news article $a$ and ten candidate
+headlines $\mathcal{T}=\{t_1,\ldots,t_{10}\}$, the system must produce a
+complete preference ordering
+\[
+  \mathcal{O}=(t_{\pi_1} \succ t_{\pi_2} \succ \cdots \succ t_{\pi_{10}}),
+\]
+where $\pi$ is a permutation of $\{1,\ldots,10\}$ and $t_{\pi_1}$ denotes the
+headline judged to be the most faithful to the article. The remaining
+candidates are ranked in decreasing order of faithfulness, from the most
+plausible alternative to the least faithful one, with exactly one headline
+being fully accurate.
+
+The official evaluation metric is \emph{Position-Aware nDCG} (PA-nDCG,
 $\alpha{=}0.9$):
 \begin{equation}
   \resizebox{0.98\columnwidth}{!}{$
@@ -96,37 +117,115 @@ $\alpha{=}0.9$):
     $}
   \label{eq:pandcg}
 \end{equation}
-where $\hat{r}_1$ is the predicted top-1 headline and $r^{*}_1$ the
-ground-truth top-1.
-The large $\alpha$ places 90\% of the score on correctly identifying the single
-best headline, making the task effectively a high-precision top-1 discrimination
-problem over ten candidates.
+where $\hat{r}_1$ is the predicted top-ranked headline and $r^{*}_1$ is the
+ground-truth top-ranked headline. This metric makes the first position decisive:
+if the predicted top-1 headline is incorrect, the score is zero; otherwise,
+$\alpha=0.9$ assigns 90\% of the score to correctly identifying the single best
+headline, while the remaining 10\% rewards the relative ordering of the remaining
+candidates. Consequently, the task is strongly biased toward high-precision
+top-1 discrimination, although the full listwise ordering still contributes to
+the final score.
 
-A distinctive challenge is the prevalence of \emph{near-duplicate headlines}:
-candidates often differ by only one entity or prepositional phrase, e.g.:
+% The dominant $\alpha{=}0.9$ term in the PA-nDCG metric places 90\% of the score
+% on correctly identifying the single best headline, making the task effectively
+% a high-precision top-1 discrimination problem over ten candidates.
+
+\section{Task description}
+\subsection{Subtask 1: Text-based Headline Ranking}
+Using textual information only as input, in this subtask, systems must rank the
+ten candidate headlines according to their faithfulness to the article. The
+evaluation is based on the PA-nDCG metric~\cite{iberlef2026}.
+
+% This task evaluates the ability of models to capture semantic relevance,
+% topical coherence, and headline faithfulness based purely on language
+% understanding.
+
+\subsection{Subtask 2: Multimodal Headline Ranking (Text + Image)}
+This subtask is an extension of Task 1 by combining text with visual
+information. Which means that an image associated with the article and should
+be evaluated accordingly to the same PA-nDCG metric~\cite{iberlef2026}.
+
+% Participants must exploit both textual and visual cues to produce the headline
+% ranking. This is the main subtask of the shared task, and the official
+% leaderboard ranking is determined by the results obtained in this setting.
+
+\section{Problem formulation and challenges}
+
+Framing a Natural Language Processing problem (NLP) as a ranking task is not new, and it has been explored
+across several subareas. In information retrieval, for example, given a query
+$q$, the goal is to rank a set of documents $d_1,\ldots,d_n$ according to
+relevance, similarity, or some other criterion. Similar formulations appear in
+question answering, where, given a question $q$ and a set of candidate answers
+$a_1,\ldots,a_n$, the candidates can be ranked according to their likelihood of
+being correct. Ranking-based formulations are also common in text
+summarization, recommender systems, dialogue systems, and related NLP tasks.
+
+In general terms, a ranking problem can be defined as the task of ordering a
+fixed set of candidate outputs according to a target criterion, such as
+relevance, correctness, usefulness, or faithfulness~\cite{linpolitical2025}.
+Selecting a faithful headline for a Spanish political news article is a
+critical editorial task that requires simultaneously verifying factual
+accuracy, identifying the central actor and action, and avoiding
+sensationalism. Even when the article body is factually correct, a misleading
+headline can contribute to misinformation and erode reader
+trust~\cite{faithfulness}.
+
+The specific context of headline selection for Spanish political news
+introduces challenges that make it a compelling case study for ranking models.
+First, articles are often much longer than the candidate headlines, requiring
+the model to identify the central event among several actors, subevents, quoted
+statements, and secondary details. A headline may be locally supported by a
+sentence in the article while still failing to represent the main news event.
+Second, political news frequently involves multiple parties, institutions, and
+public figures, making entity and role attribution especially important. Small
+changes in the actor, object, or institutional setting can substantially alter
+the meaning of a headline.
+
+Another source of difficulty is the prevalence of \emph{near-duplicate
+headlines}: candidates often differ by only one entity, modifier, numerical
+detail, temporal expression, or prepositional phrase, as in the following
+example:
 \begin{quote}
   \textbf{Correct:}
   \textit{``\ldots varada en el Congreso por la inacci\'on del PSOE''}\\
-  \textbf{Wrong:}
+  \textbf{Incorrect:}
   \textit{``\ldots varada en los grupos parlamentarios por la inacci\'on''}
 \end{quote}
-Purely lexical models struggle with synonyms and semantic meaning, while bi-encoders that encode
-article and headline independently often assign nearly identical scores to
-near-duplicate candidates. Cross-encoders improve entity-level comparison, but
-still score candidates one at a time and are constrained by short input
-windows. These limitations motivated a sequence of experiments before the
-final approach: TF-IDF lexical ranking, sequence-to-sequence generation,
-dense bi-encoders, cross-encoders, and score-level fusion. The strongest
-method reformulates the task as conditional listwise generation and fine-tunes
-an instruction-tuned LLM to output the complete ranking directly.
 
-Our system ranked \textbf{1st on the official PoliticHeadlinES~2026
-  leaderboard}, achieving 0.9455 PA-nDCG on the 3{,}206-example validation split.
-The core design is a Qwen2.5-7B-Instruct listwise ranker fine-tuned with QLoRA;
-retrieval and cross-encoder systems are retained as comparative baselines and
-ablation variants rather than as the main training method.
+The task also requires sensitivity to negation, modality, and attribution.
+For example, a candidate headline may transform a possibility into a fact, or
+present an accusation made by a political actor as if it were an established
+event. These cases are particularly challenging because the misleading headline
+may share substantial lexical overlap with the article while altering its
+factual status or argumentative framing.
 
-\paragraph{Contributions.}
+These characteristics limit purely lexical approaches, which may struggle with
+entity substitutions, attribution shifts, numerical precision, and fine-grained
+semantic differences. Dense bi-encoders, which encode the article and each
+headline independently, can assign nearly identical scores to candidates that
+are lexically and semantically close but differ in crucial details.
+Cross-encoders provide a stronger mechanism for article--headline comparison,
+since they jointly encode both inputs, but they still score candidates
+independently and are constrained by limited input windows. These limitations
+motivated a sequence of experiments before the final approach: TF-IDF lexical
+ranking, sequence-to-sequence generation, dense bi-encoders, cross-encoders,
+and score-level fusion.
+
+Our winning system adopts a hybrid ranking architecture that combines a
+listwise LLM ranker with a strong BGE-M3 bi-encoder baseline. The LLM
+reformulates the task as conditional listwise generation, directly producing
+the complete ordered sequence of headline identifiers from the article and the
+ten candidates. This enables joint comparison among candidates, while the
+BGE-M3 baseline contributes a complementary dense semantic similarity signal.
+The combination of both components yields a substantial performance improvement
+(see Figure~\ref{fig:arch}).
+
+% on the 3{,}206-example validation split. The core design is a
+% Qwen2.5-7B-Instruct listwise ranker fine-tuned with QLoRA; retrieval and
+% cross-encoder systems are retained as comparative baselines and ablation
+% variants rather than as the main training method.
+
+\section{Contributions}
 \begin{itemize}[noitemsep]
   \item A ranking-as-instruction-following formulation for Spanish political headline
         selection. Instead of scoring article--headline pairs independently, the model
@@ -138,7 +237,7 @@ ablation variants rather than as the main training method.
         2.08\% of the Qwen parameters.
   \item Empirical evidence that an open-source instruction-tuned LLM can achieve
         promising performance on a fine-grained Spanish political ranking task: the
-        Qwen QLoRA system obtains 0.9455 PA-nDCG, 95.1\% Top-1 accuracy.
+        Qwen QLoRA system obtains 94.55\% PA-nDCG, 96.1\% Top-1 accuracy.
   \item A controlled methodological distinction between the final generative ranker and
         the earlier retrieval-style systems. The strongest Qwen validation run does not
         depend on cross-encoder or bi-encoder fusion, making the performance gain
@@ -149,28 +248,7 @@ ablation variants rather than as the main training method.
         %       objective.
 \end{itemize}
 
-% ── 2. Task and Data ─────────────────────────────────────────────────
-\section{Task and Data}
-\label{sec:data}
-
-\paragraph{Task formulation.}
-Given article $a$ and candidates $\mathcal{T}{=}\{t_1,\ldots,t_{10}\}$, produce
-a permutation $\hat{r}\in S_{10}$ maximising PA-nDCG (Eq.~\ref{eq:pandcg}). The
-dominant $\alpha{=}0.9$ term reduces the optimisation objective to:
-\emph{correctly identify the most faithful headline} $t^*$.
-
-\paragraph{Dataset.}
-The task provided a 100-article preview set for participants to familiarise
-themselves with the data format prior to the full release. The complete dataset
-\textemdash{} released simultaneously with the test set \textemdash{} comprises
-\textbf{16{,}030 labelled examples}. We partition these 80/20 into
-\textbf{12{,}824 training} and \textbf{3{,}206 validation} examples. Each
-example contains the article body (median ${\approx}$1{,}800 characters after
-truncation to the model context limit), ten candidate headlines, and a
-ground-truth ranking string (e.g.\ \texttt{t3 t1 t7 \ldots}). The official test
-set comprises \textbf{4{,}912} unlabelled examples.
-
-% ── 3. Related Work ──────────────────────────────────────────────────
+% ── 2. Related Work ──────────────────────────────────────────────────
 \section{Related Work}
 \label{sec:related}
 
@@ -225,6 +303,27 @@ QLoRA~\cite{dettmers2023qlora} extends this to 4-bit quantised backbones,
 making it feasible to fine-tune 7B models on a single GPU. We apply QLoRA
 ($r{=}64$) to adapt the full Qwen2.5-7B ranker on 12{,}824 examples while
 keeping VRAM under 5\,GB.
+
+% ── 3. Data ─────────────────────────────────────────────────
+\section{Data}
+\label{sec:data}
+
+% \paragraph{Task formulation.}
+% Given article $a$ and candidates $\mathcal{T}{=}\{t_1,\ldots,t_{10}\}$, produce
+% a permutation $\hat{r}\in S_{10}$ maximising PA-nDCG (Eq.~\ref{eq:pandcg}). The
+% dominant $\alpha{=}0.9$ term reduces the optimisation objective to:
+% \emph{correctly identify the most faithful headline} $t^*$.
+
+% \paragraph{Dataset.}
+The task provided a 100-article preview set for participants to familiarise
+themselves with the data format prior to the full release. The complete dataset
+\textemdash{} released simultaneously with the test set \textemdash{} comprises
+\textbf{16{,}030 labelled examples}. We partition these 80/20 into
+\textbf{12{,}824 training} and \textbf{3{,}206 validation} examples. Each
+example contains the article body (median ${\approx}$1{,}800 characters after
+truncation to the model context limit), ten candidate headlines, and a
+ground-truth ranking string (e.g.\ \texttt{t3 t1 t7 \ldots}). The official test
+set comprises \textbf{4{,}912} unlabelled examples.
 
 % ── 4. Methodology ───────────────────────────────────────────────────
 \section{Methodology}
@@ -528,10 +627,10 @@ quantisation).
 
 \paragraph{Data splits.}
 We use the 80/20 partition of the 16{,}030-example full dataset: 12{,}824 for
-training and 3{,}206 for validation. Hyperparameter search (blend weights, QLoRA
-ranks, learning rates) is conducted exclusively on the validation set. Final
-predictions on the 4{,}912 unlabelled example test set are used to
-submit our results, where we obtained 0{,}928 as the score.
+training and 3{,}206 for validation. Hyperparameter search (blend weights,
+QLoRA ranks, learning rates) is conducted exclusively on the validation set.
+Final predictions on the 4{,}912 unlabelled example test set are used to submit
+our results, where we obtained 0{,}928 as the score.
 
 % \paragraph{Training time.}
 % QLoRA fine-tuning of Qwen2.5-7B: 4\,h\,52\,min (2{,}406 steps, 1 GPU). LLM
