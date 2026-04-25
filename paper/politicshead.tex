@@ -43,8 +43,7 @@
 
 \setlength\titlebox{7.4in}
 
-\title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM with Retrieval and Reranking for Spanish Political Headline Selection}
-
+\title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM for Spanish Political Headline Selection}
 \author{
   \textbf{Pierre Delice$^1$}\\ %\textbf{David Pinto,$^2$}\\
   % Universidad de Guadalajara, Guadalajara, Mexico\\
@@ -53,25 +52,29 @@
   % \texttt{davideduardopinto@gmail.com}
 }
 
-\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA con recuperación y reclasificación para la selección de titulares de noticias políticas en español}
+\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA para la selección de titulares de noticias políticas en español}
 
-\seplnclave{titulares, ranking listwise, BGE-M3, Bi-encoder, LLM,}
+\seplnclave{titulares, ranking listwise, QLoRA, LLM, noticias políticas en español, adecuación artículo--titular}
 
-\seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF, 
-orientada a ordenar diez titulares propuestos para su correcta adecuación con las noticias de políticas en español.
-Utilizamos un enfoque generativo de ranqueo por eliminación, 
-en la que ajustamos un modelo de lenguaje (Qwen2.5-7B-Instruct) de bajo dimensión (QLoRA de 4 bits) para lograr este ordenamiento. 
-Esto permite adaptar el LLM a una tarea de edición titulares--artículo, evitando caer en un enfoque de clasificación punto a punto.
-En el conjunto oficial de prueba, alcanzamos un PA-nDCG de 94.55\%, una Macro F1 de 95.07\% y una exactitud Top-1 de 96.10\%, obteniendo así el primer lugar en la clasificación oficial de la tarea.}
+\seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF,
+orientada a ordenar diez titulares candidatos según su adecuación a una noticia política en español.
+Formulamos la tarea como generación listwise condicional, donde un modelo de lenguaje
+(Qwen2.5-7B-Instruct) recibe el artículo y los diez titulares candidatos en una plantilla
+conversacional, y se ajusta mediante QLoRA de 4 bits para generar directamente la permutación
+objetivo de identificadores de titulares. Esta formulación permite adaptar un LLM instruccional
+de propósito general a un problema editorial de correspondencia artículo--titular, utilizando
+una pequeña fracción de parámetros entrenables y sin reducir la tarea a una clasificación
+punto a punto. En el conjunto oficial de prueba, nuestro sistema alcanza un PA-nDCG de
+94.55\%, una Macro F1 de 95.07\% y una exactitud Top-1 de 96.10\%, obteniendo el primer lugar
+en la clasificación oficial de la tarea.}
 
-\seplnkey{headlines, ranking listwise, BGE-M3, bi-encoder, cross-encoder, LLM}
+\seplnkey{headlines, listwise ranking, QLoRA, LLM, Spanish political news, article--headline alignment}
 
-\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines based on their alignment with a Spanish political news article using Position-Aware nDCG as metrics.
-We formulate the task as conditional listwise generation, where a LLM (Qwen2.5-7B-Instruct) receives the article and the ten candidate headlines in a conversational template and is fine-tuned with 4-bit QLoRA to learn how to directly generate the target permutation of headline identifiers.
-%During training, system and user tokens are masked from the loss, so optimisation focuses only on the assistant answer, i.e. the ranking sequence.
-This formulation adapts a general-purpose instruction-tuned LLM to a particular editorial problem using a small fraction of trainable parameters and without reducing the task to pointwise classification.
-On the official test set, the system achieves PA-nDCG = 94.55\%, Macro F1 = 95.07\%, and Top-1 accuracy = 96.1\%, ranking first on the official PoliticHeadlinES 2026 leaderboard.}
-
+\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG.
+We formulate the task as conditional listwise generation, where an LLM
+(Qwen2.5-7B-Instruct) receives the article and the ten candidate headlines in a conversational template and is fine-tuned with 4-bit QLoRA to directly generate the target permutation of headline identifiers.
+This formulation adapts a general-purpose instruction-tuned LLM to a specific editorial article--headline alignment problem using a small fraction of trainable parameters and without reducing the task to pointwise classification.
+On the official test set, our system achieves PA-nDCG = 94.55\%, Macro F1 = 95.07\%, and Top-1 accuracy = 96.10\%, ranking first on the official PoliticHeadlinES 2026 leaderboard.}
 \firstpageno{1}
 
 \begin{document}
@@ -151,14 +154,15 @@ be evaluated accordingly to the same PA-nDCG metric~\cite{iberlef2026}.
 
 \section{Problem formulation and challenges}
 
-Framing a Natural Language Processing problem (NLP) as a ranking task is not new, and it has been explored
-across several subareas. In information retrieval, for example, given a query
-$q$, the goal is to rank a set of documents $d_1,\ldots,d_n$ according to
-relevance, similarity, or some other criterion. Similar formulations appear in
-question answering, where, given a question $q$ and a set of candidate answers
-$a_1,\ldots,a_n$, the candidates can be ranked according to their likelihood of
-being correct. Ranking-based formulations are also common in text
-summarization, recommender systems, dialogue systems, and related NLP tasks.
+Framing a Natural Language Processing problem (NLP) as a ranking task is not
+new, and it has been explored across several subareas. In information
+retrieval, for example, given a query $q$, the goal is to rank a set of
+documents $d_1,\ldots,d_n$ according to relevance, similarity, or some other
+criterion. Similar formulations appear in question answering, where, given a
+question $q$ and a set of candidate answers $a_1,\ldots,a_n$, the candidates
+can be ranked according to their likelihood of being correct. Ranking-based
+formulations are also common in text summarization, recommender systems,
+dialogue systems, and related NLP tasks.
 
 In general terms, a ranking problem can be defined as the task of ordering a
 fixed set of candidate outputs according to a target criterion, such as
@@ -182,7 +186,7 @@ changes in the actor, object, or institutional setting can substantially alter
 the meaning of a headline.
 
 Another source of difficulty is the prevalence of \emph{near-duplicate
-headlines}: candidates often differ by only one entity, modifier, numerical
+  headlines}: candidates often differ by only one entity, modifier, numerical
 detail, temporal expression, or prepositional phrase, as in the following
 example:
 \begin{quote}
@@ -192,8 +196,8 @@ example:
   \textit{``\ldots varada en los grupos parlamentarios por la inacci\'on''}
 \end{quote}
 
-The task also requires sensitivity to negation, modality, and attribution.
-For example, a candidate headline may transform a possibility into a fact, or
+The task also requires sensitivity to negation, modality, and attribution. For
+example, a candidate headline may transform a possibility into a fact, or
 present an accusation made by a political actor as if it were an established
 event. These cases are particularly challenging because the misleading headline
 may share substantial lexical overlap with the article while altering its
@@ -237,13 +241,13 @@ The combination of both components yields a substantial performance improvement
         2.08\% of the Qwen parameters.
   \item Empirical evidence that an open-source instruction-tuned LLM can achieve
         promising performance on a fine-grained Spanish political ranking task: the
-        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1
-        accuracy on \texttt{val\_large}.
+        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1 accuracy
+        on \texttt{val\_large}.
   \item A controlled methodological distinction between the final generative ranker and
-        the earlier retrieval-style systems. In the same run setup, Qwen
-        listwise-only (0.9542) outperforms the fused variant
-        (0.9458 = $0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$), making the
-        performance gain attributable to supervised listwise instruction tuning.
+        the earlier retrieval-style systems. In the same run setup, Qwen listwise-only
+        (0.9542) outperforms the fused variant (0.9458 = $0.6\,s_{\mathrm{LLM}} +
+          0.4\,s_{\mathrm{enc}}$), making the performance gain attributable to supervised
+        listwise instruction tuning.
         % \item A comparative experimental progression covering TF-IDF, sequence-to-sequence
         %       generation, dense bi-encoders, cross-encoders, and score fusion, clarifying why
         %       listwise LLM tuning better matches the structure of the PA-nDCG ranking
@@ -373,7 +377,7 @@ experiments. The model is not trained to score each headline independently.
 Instead, it receives the article and all ten candidates in one chat-style
 prompt and is trained to generate the complete ranking string. The figure
 explicitly separates the two evaluation modes used in our experiments:
-\emph{LLM-only} scoring and \emph{full-system} blended scoring.
+\emph{LLM-only} scoring on the left and \emph{fusion} scoring on the right.
 
 \begin{figure*}[t]
   \centering
@@ -408,7 +412,7 @@ explicitly separates the two evaluation modes used in our experiments:
           text width=2.55cm, align=center,
           minimum height=0.82cm, inner sep=5pt
         },
-      encpanel/.style={draw=fusionpurple!55, dashed, rounded corners=6pt, inner sep=7pt},
+      encpanel/.style={draw=fusionpurple!55, dashed, rounded corners=6pt, inner sep=8pt},
       llmpanel/.style={draw=llmblue!50, dashed, rounded corners=6pt, inner sep=7pt},
       paneltitle/.style={font=\small\bfseries, text=darkgray!85!black},
       arr/.style={draw=darkgray!80, line width=1.0pt, -{Stealth[length=2.8mm,width=2.0mm]}, line cap=round, line join=round},
@@ -443,58 +447,60 @@ explicitly separates the two evaluation modes used in our experiments:
         \draw[encarr] (orig.south) -- ++(0,-0.78) -| node[pos=0.30, below, weight] {$w_{\mathrm{Orig}}=0.8$} (hybrid.north);
         \draw[encarr] (ft.south) -- ++(0,-0.78) -| node[pos=0.30, below, weight] {$w_{\mathrm{FT}}=0.2$} (hybrid.north);
         \draw[encarr] (hybrid.east) -- node[midway, above, weight] {$1-w_{\mathrm{CE}}=0.8$} (encscore.west);
-      \draw[encarr] (ce.south) -- ++(0,-0.78) -| node[pos=0.30, below, weight] {$w_{\mathrm{CE}}=0.2$} (encscore.north);
+      \draw[encarr] (ce.south) -- ++(0,-0.78) -| node[pos=0.20, below, weight] {$w_{\mathrm{CE}}=0.2$} (encscore.north);
 
       \node[encpanel, fit=(orig)(ft)(ce)(hybrid)(encscore),
-        label={[paneltitle]above left:Retrieval-Reranking Layer}] {};
+        label={[paneltitle, xshift=-1pt, yshift=-10pt]above left:Retrieval-Reranking Layer}] {};
 
-      \node[llmbox] (prompt) at (2.7, -9.9)
+      \node[llmbox] (prompt) at (2.7, -8.95)
       {\textbf{Chat Template}\\system + user prompt};
 
-      \node[llmbox] (llmscore) at (2.7, -12.0)
-      {\textbf{LLM Score}\\generated ranking $\rightarrow$ score vector};
+      \node[llmbox] (llmscore) at (3.9, -10.75)
+      {\textbf{LLM QLoRA FT}\\generated ranking};
 
-      \node[notebox] (gold) at (8.2, -9.9)
+      \node[notebox] (gold) at (6.1, -7.3)
       {\textbf{Training only}\\gold order + loss mask};
 
-      \draw[llmarr] (shared.west) -| (prompt.north);
+      \coordinate (llmleft) at ($(orig.west)+(-1.0,0)$);
+      \draw[llmarr]
+      (shared.west) --
+      (llmleft |- shared.west) --
+      (llmleft |- prompt.west) --
+      (prompt.west);
+      % \draw[llmarr] (shared.west) -- (llmleft |- shared.west) -- (llmleft |- prompt.east) -- (prompt.east);
       \draw[llmarr] (prompt.south) -- (llmscore.north);
-      \draw[noteconn] (gold.west) -- node[above, weight] {supervision} (prompt.east);
+      \draw[noteconn] (gold.south) |- node[above, weight, pos=0.75] {supervision} (prompt.east);
+      % \draw[noteconn] (gold.south) -- ++(0,-0.35) |- node[above, weight] {supervision} (prompt.east);
 
       \node[llmpanel, fit=(prompt)(llmscore)(gold),
-        label={[paneltitle]above left:Listwise-LLM Layer}] {};
+        label={[paneltitle, label distance=-20pt, xshift=60pt]above left:Listwise-LLM Layer}] {};
 
-      \node[mergebox] (llmonly) at (11.8, -9.2)
-      {\textbf{LLM-only Score (winning)}\\$s_{\mathrm{mode}} = s_{\mathrm{LLM}}$};
+      \node[mergebox, text width=3.0cm] (fusion) at (15.25, -10.85)
+      {\textbf{Fusion Method}\\$0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
 
-      \node[mergebox] (fullscore) at (11.8, -11.3)
-      {\textbf{Full-system Blend Score}\\$s_{\mathrm{mode}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
+      \node[mergebox, text width=3.0cm] (llmrank) at (10.15, -12.55)
+      {\textbf{LLM-only Ranking}\\$\mathrm{argsort}(s_{\mathrm{LLM}})$};
 
-      \node[notebox] (modesnote) at (15.1, -10.3)
-      {\textbf{Evaluation modes}\\LLM-only vs.\\full-system blend};
+      \node[mergebox, text width=3.0cm] (fusionrank) at (15.25, -12.55)
+      {\textbf{Fusion Ranking}\\$\mathrm{argsort}(s_{\mathrm{fusion}})$};
 
-      \node[mergebox] (rank) at (11.8, -13.5)
-      {\textbf{Final Ranking}\\$\mathrm{argsort}(s_{\mathrm{mode}})$};
-
-      \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.76, above, weight] {$1.0$} (llmonly.west);
-      \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.72, above, weight] {$w_{\mathrm{LLM}}=0.6$} (fullscore.west);
-      \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.4$} (fullscore.north);
-      \draw[arr] (llmonly.south) -- ++(0,-0.8) -| (rank.west);
-      \draw[arr] (fullscore.south) -- (rank.north);
-      \draw[noteconn] (modesnote.west) -- (fullscore.east);
+      \draw[llmarr] (llmscore.east) -- ++(0.95,0) -- node[pos=0.22, above, weight] {$w_{\mathrm{LLM}}=0.6$} (fusion.west);
+      \draw[encarr] (encscore.south) -- ++(0,-1.2) -| node[pos=0.38, right, weight] {$0.4$} (fusion.north);
+      \draw[llmarr] (llmscore.south) -- ++(0,-0.65) |- (llmrank.west);
+      \draw[arr] (fusion.south) -- (fusionrank.north);
 
     \end{tikzpicture}
   }
   \caption{Unified view of the ranking pipeline used in the ablations. A shared
-    set of candidate titles derived from the article body is consumed by two
-    branches. The encoder branch produces a per-headline retrieval/reranking
-    signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
-    cross-encoder. The LLM branch applies listwise ranking over the same
-    candidate set. Two inference modes are shown explicitly:
-    (i) \textbf{LLM-only}, where $s_{\mathrm{mode}}=s_{\mathrm{LLM}}$, and
-    (ii) \textbf{full-system}, where
-    $s_{\mathrm{mode}}=0.6\,s_{\mathrm{LLM}}+0.4\,s_{\mathrm{enc}}$ with
-    $w_{\mathrm{FT}}=0.2$ and $w_{\mathrm{CE}}=0.2$ in the encoder branch.}
+  set of candidate titles derived from the article body is consumed by two
+  branches. The encoder branch produces a per-headline retrieval/reranking
+  signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
+  cross-encoder. The LLM branch applies listwise ranking over the same
+  candidate set. Two inference modes are shown explicitly:
+  (i) \textbf{LLM-only}, where the ranking is obtained directly from
+  $s_{\mathrm{LLM}}$; and (ii) \textbf{fusion}, where
+  $s_{\mathrm{fusion}}=0.6\,s_{\mathrm{LLM}}+0.4\,s_{\mathrm{enc}}$ with
+  $w_{\mathrm{FT}}=0.2$ and $w_{\mathrm{CE}}=0.2$ in the encoder branch.}
   \label{fig:arch}
 \end{figure*}
 
