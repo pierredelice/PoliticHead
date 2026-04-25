@@ -74,8 +74,10 @@ labelled examples with a \textbf{retrieval-based ensemble} consisting of a
 fine-tuned and original BGE-M3 branch, plus an optional XLM-RoBERTa
 cross-encoder.
 The final ranking is obtained by a weighted blend
-($w_\text{LLM}=0.6$, retrieval branch $=0.4$), with $w_\text{CE}=0.0$
-in the final comparison runs.
+($w_\text{LLM}=0.6$, retrieval branch $=0.4$).
+In \texttt{eval\_ablation.py}, \emph{LLM-only} rows use
+$s^\text{final}=s^\text{LLM}$, while \emph{full-system} rows use
+$w_\text{CE}=0.2$ inside the retrieval branch.
 On the official validation set (3{,}206 examples) our system achieves
 \textbf{PA-nDCG~=~0.9455}, \textbf{Macro F1~=~95.07\%} and
 \textbf{Top-1 accuracy~=~95.1\%},
@@ -236,8 +238,9 @@ their normalised scores are blended linearly to produce the final ranking.
 \end{tikzpicture}
 \caption{System architecture. Three independent models score the ten
 headline candidates; their min-max normalised scores are blended with
-fixed weights to produce the final ranking (CE branch ablated to
-$w_\text{CE}=0$ in the final model-comparison runs).}
+fixed weights to produce the final ranking.
+In \texttt{eval\_ablation.py}, LLM-only ablations disable the retrieval/CE
+branch, while full-system ablations use the blend with $w_\text{CE}=0.2$.}
 \label{fig:arch}
 \end{figure}
 
@@ -420,9 +423,9 @@ We attach a LoRA adapter and fine-tune a binary relevance head
 The cross-encoder is slower (10 forward passes per article) but
 more discriminative for near-synonym headlines that confuse the
 bi-encoder.
-Grid search on the validation set yields an optimal weight of $w_\text{CE}=0.0$
-for the current listwise-LLM ensemble, so the CE branch is disabled in the
-final comparison runs.
+In the ablation run reported in this repository
+(\texttt{logs/eval\_ablation\_20519.out}), the full-system blend uses
+$w_\text{CE}=0.2$, while LLM-only rows do not use CE at all.
 
 % ============================================================
 \subsection{Score Fusion}
@@ -451,7 +454,8 @@ The final score follows the same hierarchy used by
 
 \noindent where $\tilde{s}^\text{ft}$ is the fine-tuned BGE-M3 score and
 $\tilde{s}^\text{orig}$ is the original (unfine-tuned) BGE-M3 score.
-In the final comparison setting, $w_\text{CE}=0$.
+In \texttt{eval\_ablation.py}, full-system rows use $w_\text{CE}=0.2$ and
+LLM-only rows set $s^\text{final}=s^\text{LLM}$.
 The final ranking is $\hat{r} = \arg\!\operatorname{sort}(-\mathbf{s}^\text{final})$.
 
 % ============================================================

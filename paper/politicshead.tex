@@ -237,11 +237,13 @@ The combination of both components yields a substantial performance improvement
         2.08\% of the Qwen parameters.
   \item Empirical evidence that an open-source instruction-tuned LLM can achieve
         promising performance on a fine-grained Spanish political ranking task: the
-        Qwen QLoRA system obtains 94.55\% PA-nDCG, 96.1\% Top-1 accuracy.
+        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1
+        accuracy on \texttt{val\_large}.
   \item A controlled methodological distinction between the final generative ranker and
-        the earlier retrieval-style systems. The strongest Qwen validation run does not
-        depend on cross-encoder or bi-encoder fusion, making the performance gain
-        attributable to supervised listwise instruction tuning.
+        the earlier retrieval-style systems. In the same run setup, Qwen
+        listwise-only (0.9542) outperforms the fused variant
+        (0.9458 = $0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$), making the
+        performance gain attributable to supervised listwise instruction tuning.
         % \item A comparative experimental progression covering TF-IDF, sequence-to-sequence
         %       generation, dense bi-encoders, cross-encoders, and score fusion, clarifying why
         %       listwise LLM tuning better matches the structure of the PA-nDCG ranking
@@ -462,13 +464,13 @@ prompt and is trained to generate the complete ranking string. %The figure also
         label={[paneltitle]above left:Listwise-LLM Layer}] {};
 
       \node[mergebox] (finalscore) at (10.9, -11.3)
-      {\textbf{Final Score}\\$s_{\mathrm{final}} = 0.6\,s_{\mathrm{LLM}} + 0.2\,s_{\mathrm{enc}}$ + 0.2\,$w_{\mathrm{CE}}$};
+      {\textbf{Final Score}\\$s_{\mathrm{final}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
 
       \node[mergebox] (rank) at (10.9, -13.5)
       {\textbf{Final Ranking}\\$\mathrm{argsort}(s_{\mathrm{final}})$};
 
       \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.72, above, weight] {$w_{\mathrm{LLM}}=0.6$} (finalscore.west);
-      \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.2$} (finalscore.north);
+      \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.4$} (finalscore.north);
       \draw[arr] (finalscore.south) -- (rank.north);
 
     \end{tikzpicture}
@@ -479,8 +481,10 @@ prompt and is trained to generate the complete ranking string. %The figure also
     signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
     cross-encoder. The LLM branch applies listwise ranking over the same
     candidate set. Both branches merge into the final score; in the
-    Table~\ref{tab:ablation} setting, $w_{\mathrm{LLM}}=0.6$,
-    $w_{\mathrm{FT}}=0.2$, and $w_{\mathrm{CE}}=0.2$.}
+    Table~\ref{tab:ablation} fused setting, $w_{\mathrm{LLM}}=0.6$,
+    $w_{\mathrm{FT}}=0.2$, and $w_{\mathrm{CE}}=0.2$.
+    For LLM-only rows, the encoder branch is disabled
+    ($s_{\mathrm{final}}=s_{\mathrm{LLM}}$).}
   \label{fig:arch}
 \end{figure*}
 
@@ -603,17 +607,24 @@ independently:
   \tilde{s}_i = \frac{s_i - \min(\mathbf{s})}
   {\max(\mathbf{s}) - \min(\mathbf{s}) + \epsilon}
 \end{equation}
-The generic fusion score is:
+Following \texttt{scripts/eval\_ablation.py}, the blended variant is computed
+hierarchically:
 \begin{equation}
-  s^{\text{final}}_i =
-  w_{\text{LLM}}\tilde{s}^{\text{LLM}}_i +
-  w_{\text{CE}}\tilde{s}^{\text{CE}}_i  +
-  w_{\text{bi}}\tilde{s}^{\text{bi}}_i
+  h_i = 0.2\,\tilde{s}^{\text{ft}}_i + 0.8\,\tilde{s}^{\text{orig}}_i
+\end{equation}
+\begin{equation}
+  r_i = 0.2\,\tilde{s}^{\text{CE}}_i + 0.8\,\tilde{h}_i
+\end{equation}
+\begin{equation}
+  s^{\text{final}}_i = 0.6\,\tilde{s}^{\text{LLM}}_i + 0.4\,\tilde{r}_i
   \label{eq:final}
 \end{equation}
-with weights selected by validation-set sweeps. These fusion experiments are
-reported as ablations; the main method remains the Qwen2.5 QLoRA listwise
-ranker described in Figure~\ref{fig:arch}.
+For \textbf{LLM-only} ablations in the same script, no blending is applied:
+\begin{equation}
+  s^{\text{final}}_i = \tilde{s}^{\text{LLM}}_i
+\end{equation}
+These fusion experiments are reported as ablations; the main method remains
+the Qwen2.5 QLoRA listwise ranker described in Figure~\ref{fig:arch}.
 
 % ── 5. Experimental Setup ────────────────────────────────────────────
 \section{Experimental Setup}
@@ -695,7 +706,7 @@ Figure~\ref{fig:ablation} visualises the same development progression.
         ]
         \addplot[fill=bigreen!70, draw=bigreen!80!black]
         coordinates {
-            (0.9455,Official)
+            (0.9458,Official)
             (0.9542,LLM only)
             (0.7711,Encoder fusion)
             (0.4142,TF-IDF)
@@ -704,7 +715,7 @@ Figure~\ref{fig:ablation} visualises the same development progression.
 
         \addplot[fill=llmblue!70, draw=llmblue!80!black]
         coordinates {
-            (0.9510,Official)
+            (0.9513,Official)
             (0.9610,LLM only)
             (0.7764,Encoder fusion)
             (0.4183,TF-IDF)
@@ -819,7 +830,7 @@ between train loss (1.001) and eval loss (1.327) indicates mild memorisation.
 \subsection{Per-class Performance}
 
 Figure~\ref{fig:perclass} shows per-headline-position F1 for the Qwen-only run
-(\texttt{w\_ce=0.2}). Scores range from 0.93 to 0.97, with \texttt{t9} as the
+(\texttt{w\_ce=0.0}). Scores range from 0.93 to 0.97, with \texttt{t9} as the
 strongest class and \texttt{t5}/\texttt{t2} as the weakest.
 
 \begin{figure}[t]

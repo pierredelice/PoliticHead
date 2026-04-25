@@ -18,13 +18,13 @@
   trained on \texttt{data/train\_large.csv} (12\,824 examples) for 2--3 epochs
   depending on model family.
   Ensemble weights: $w_{\text{LLM}}{=}0.6$, $w_{\text{FT}}{=}0.2$,
-  $w_{\text{CE}}{=}0$.
+  $w_{\text{CE}}{=}0.2$.
 }
 \label{tab:ablation}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{2.5cm}p{9.0cm}rr@{}}
 \toprule
-\textbf{Provenance} & \textbf{Model / variant} & \textbf{PA-nDCG} & \makecell{\textbf{Top-1} \\ \textbf{PA-nDCG}} \\
+\textbf{Provenance} & \textbf{Model / variant} & \textbf{PA-nDCG} & \textbf{Top-1 acc.} \\
 \midrule
 
 \textbf{Organiser baseline}
@@ -48,23 +48,23 @@
 \multirow{10}{*}{\shortstack[l]{\textbf{Our approach}\\\textbf{(listwise LLM)}}}
   & \textbf{Qwen2.5-7B-Instruct / LLM only (main model)}
   & \textbf{0.9542}$^\dagger$ & \textbf{0.9610}$^\dagger$ \\[2pt]
-  & Qwen2.5-7B-Instruct / + BGE retrieval
+  & Qwen2.5-7B-Instruct / + CE + BGE-M3 FT (full system)
   & 0.9458$^\dagger$ & 0.9513$^\dagger$ \\[3pt]
   & Salamandra-7B / LLM only
   & 0.9502$^\dagger$ & 0.9570$^\dagger$ \\[2pt]
-  & Salamandra-7B / + BGE retrieval
-  & 0.9451$^\dagger$ & 0.9504$^\dagger$ \\[3pt]
-  & Mistral-7B-Instruct / + BGE retrieval
-  & 0.9419$^\dagger$ & 0.9473$^\dagger$ \\[3pt]
-  & Teuken-7B-Instruct / + BGE retrieval
-  & \emph{0.9302$^\dagger$} & \emph{0.9357$^\dagger$} \\[3pt]
+  & Salamandra-7B / + CE + BGE-M3 FT (full system)
+  & 0.9448$^\dagger$ & 0.9501$^\dagger$ \\[3pt]
+  & Mistral-7B-Instruct / + CE + BGE-M3 FT (full system)
+  & 0.9458$^\dagger$ & 0.9510$^\dagger$ \\[3pt]
+  & Teuken-7B-Instruct / + CE + BGE-M3 FT (full system)
+  & 0.9350$^\dagger$ & 0.9404$^\dagger$ \\[3pt]
   & DeepSeek-R1-Distill-Qwen-7B / LLM only
   & 0.9352$^\dagger$ & 0.9417$^\dagger$ \\[2pt]
-  & DeepSeek-R1-Distill-Qwen-7B / + BGE retrieval
+  & DeepSeek-R1-Distill-Qwen-7B / + CE + BGE-M3 FT (full system)
   & 0.9293$^\dagger$ & 0.9345$^\dagger$ \\[3pt]
   & Llama-3.1-8B-Instruct / LLM only
   & 0.8688$^\dagger$ & 0.8759$^\dagger$ \\[2pt]
-  & Llama-3.1-8B-Instruct / + BGE retrieval
+  & Llama-3.1-8B-Instruct / + CE + BGE-M3 FT (full system)
   & 0.8743$^\dagger$ & 0.8799$^\dagger$ \\[3pt]
 
 \midrule
@@ -77,14 +77,11 @@
 \bottomrule
 \multicolumn{4}{@{}p{0.97\textwidth}@{}}{%
 \footnotesize
-Updated from \texttt{logs/eval\_ablation\_20251.out} and
-\texttt{logs/eval\_llm\_models\_20431.out}.
+Updated from \texttt{logs/eval\_ablation\_20519.out}.
 This grouping makes explicit that TF-IDF is the organiser baseline, BGE rows
 are literature-based baselines, and the listwise LLM rows correspond to our
 contribution and its ablations.
-GLM rows remain pending because job~20251 ended before GLM completion.
-Teuken comparison run (\texttt{train\_cmp\_teuken\_20432}) was still in
-progress on 2026-04-21.
+Only the model families already discussed in this table are shown.
 }
 \end{tabular}
 \end{table*}
