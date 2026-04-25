@@ -205,12 +205,14 @@ their normalised scores are blended linearly to produce the final ranking.
 % ── Fusion ──────────────────────────────────────────────────
 \node[box=fusionpurple, text width=5.0cm,
       below right=0.8cm and -0.4cm of sllm] (fusion)
-  {\textbf{Min-max normalise \& blend}\\[4pt]
-   $s = 0.6\,s_\text{LLM} + 0.4\,s_\text{retr} + 0.0\,s_\text{CE}$};
+  {\textbf{Inference score}\\[4pt]
+   $s_\text{mode}=s_\text{LLM}$ (LLM-only)\\
+   or\\
+   $s_\text{mode}=0.6\,s_\text{LLM}+0.4\,[(1-w_\text{CE})\,s_\text{retr}+w_\text{CE}\,s_\text{CE}]$ (full)};
 
 % ── Output ──────────────────────────────────────────────────
 \node[box=darkgray, text width=4.0cm, below=0.7cm of fusion] (output)
-  {Final ranking\\$\hat{r} = \arg\!\operatorname{sort}(-s)$};
+  {Final ranking\\$\hat{r} = \arg\!\operatorname{sort}(-s_\text{mode})$};
 
 % ── Arrows ──────────────────────────────────────────────────
 \draw[arrow=llmblue]  (input.south) -- ++(0,-0.3) -| (llm.north);
@@ -229,18 +231,19 @@ their normalised scores are blended linearly to produce the final ranking.
 
 % ── Weight labels ───────────────────────────────────────────
 \node[label=llmblue, above right=0pt and 2pt of sllm.south east]
-  {\footnotesize $\times 0.6$};
+  {\footnotesize $\times 0.6$ (full)};
 \node[label=bigreen, right=2pt of sbi.south east]
-  {\footnotesize $\times 0.4$};
+  {\footnotesize $\times (1-w_\text{CE})$};
 \node[label=cered, above left=0pt and 2pt of sce.south west]
-  {\footnotesize $\times 0.0$};
+  {\footnotesize $\times w_\text{CE}$};
 
 \end{tikzpicture}
 \caption{System architecture. Three independent models score the ten
 headline candidates; their min-max normalised scores are blended with
 fixed weights to produce the final ranking.
 In \texttt{eval\_ablation.py}, LLM-only ablations disable the retrieval/CE
-branch, while full-system ablations use the blend with $w_\text{CE}=0.2$.}
+branch ($s_\text{mode}=s_\text{LLM}$), while full-system ablations use the
+blend with $w_\text{CE}=0.2$.}
 \label{fig:arch}
 \end{figure}
 

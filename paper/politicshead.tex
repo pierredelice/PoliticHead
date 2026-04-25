@@ -371,8 +371,9 @@ supervised listwise LLM ranker.
 Figure~\ref{fig:arch} shows the generic listwise LLM workflow used in our
 experiments. The model is not trained to score each headline independently.
 Instead, it receives the article and all ten candidates in one chat-style
-prompt and is trained to generate the complete ranking string. %The figure also
-%shows the optional BGE-M3 retrieval branch used in ensemble variants.
+prompt and is trained to generate the complete ranking string. The figure
+explicitly separates the two evaluation modes used in our experiments:
+\emph{LLM-only} scoring and \emph{full-system} blended scoring.
 
 \begin{figure*}[t]
   \centering
@@ -463,15 +464,20 @@ prompt and is trained to generate the complete ranking string. %The figure also
       \node[llmpanel, fit=(prompt)(llmscore)(gold),
         label={[paneltitle]above left:Listwise-LLM Layer}] {};
 
-      \node[mergebox] (finalscore) at (10.9, -11.3)
-      {\textbf{Final Score}\\$s_{\mathrm{final}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
+      \node[mergebox] (llmonly) at (11.8, -9.2)
+      {\textbf{LLM-only Score}\\$s_{\mathrm{mode}} = s_{\mathrm{LLM}}$};
 
-      \node[mergebox] (rank) at (10.9, -13.5)
-      {\textbf{Final Ranking}\\$\mathrm{argsort}(s_{\mathrm{final}})$};
+      \node[mergebox] (fullscore) at (11.8, -11.3)
+      {\textbf{Full-system Score}\\$s_{\mathrm{mode}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
 
-      \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.72, above, weight] {$w_{\mathrm{LLM}}=0.6$} (finalscore.west);
-      \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.4$} (finalscore.north);
-      \draw[arr] (finalscore.south) -- (rank.north);
+      \node[mergebox] (rank) at (11.8, -13.5)
+      {\textbf{Final Ranking}\\$\mathrm{argsort}(s_{\mathrm{mode}})$};
+
+      \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.76, above, weight] {$1.0$} (llmonly.west);
+      \draw[llmarr] (llmscore.east) -- ++(1.15,0) |- node[pos=0.72, above, weight] {$w_{\mathrm{LLM}}=0.6$} (fullscore.west);
+      \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.4$} (fullscore.north);
+      \draw[arr] (llmonly.south) -- ++(0,-0.8) -| (rank.west);
+      \draw[arr] (fullscore.south) -- (rank.north);
 
     \end{tikzpicture}
   }
@@ -480,11 +486,11 @@ prompt and is trained to generate the complete ranking string. %The figure also
     branches. The encoder branch produces a per-headline retrieval/reranking
     signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
     cross-encoder. The LLM branch applies listwise ranking over the same
-    candidate set. Both branches merge into the final score; in the
-    Table~\ref{tab:ablation} fused setting, $w_{\mathrm{LLM}}=0.6$,
-    $w_{\mathrm{FT}}=0.2$, and $w_{\mathrm{CE}}=0.2$.
-    For LLM-only rows, the encoder branch is disabled
-    ($s_{\mathrm{final}}=s_{\mathrm{LLM}}$).}
+    candidate set. Two inference modes are shown explicitly:
+    (i) \textbf{LLM-only}, where $s_{\mathrm{mode}}=s_{\mathrm{LLM}}$, and
+    (ii) \textbf{full-system}, where
+    $s_{\mathrm{mode}}=0.6\,s_{\mathrm{LLM}}+0.4\,s_{\mathrm{enc}}$ with
+    $w_{\mathrm{FT}}=0.2$ and $w_{\mathrm{CE}}=0.2$ in the encoder branch.}
   \label{fig:arch}
 \end{figure*}
 
