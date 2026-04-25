@@ -9,15 +9,14 @@
 \begin{table*}[t]
 \centering
 \caption{%
-  Complete ablation table on 20\% (3\,206 instances) of the training set.
+  Complete ablation table on the 20\% validation split (3\,206 instances).
   Rows are grouped by provenance to distinguish the organiser baseline,
   literature-derived BGE retrieval/reranking baselines, and our proposed
   listwise LLM approach.
-  Retrieval sweeps are marked~$\ddagger$.
   All LLM variants use QLoRA 4-bit NF4, $r{=}64$, $\alpha{=}128$,
-  trained on \texttt{data/train\_large.csv} (12\,824 examples) for 2--3 epochs
-  depending on model family.
-  Ensemble weights: $w_{\text{LLM}}{=}0.6$, $w_{\text{FT}}{=}0.2$,
+  and are trained on the 12\,824-example training split for 2--3 epochs
+  depending on the model family.
+  For fusion rows, $w_{\text{LLM}}{=}0.6$, $w_{\text{FT}}{=}0.2$, and
   $w_{\text{CE}}{=}0.2$.
 }
 \label{tab:ablation}
@@ -48,40 +47,33 @@
 \multirow{10}{*}{\shortstack[l]{\textbf{Our approach}\\\textbf{(listwise LLM)}}}
   & \textbf{Qwen2.5-7B-Instruct / LLM only (main model)}
   & \textbf{0.9542}$^\dagger$ & \textbf{0.9610}$^\dagger$ \\[2pt]
-  & Qwen2.5-7B-Instruct / + CE + BGE-M3 FT (full system)
+  & Qwen2.5-7B-Instruct / + CE + BGE-M3 FT (fusion variant)
   & 0.9458$^\dagger$ & 0.9513$^\dagger$ \\[3pt]
   & Salamandra-7B / LLM only
   & 0.9502$^\dagger$ & 0.9570$^\dagger$ \\[2pt]
-  & Salamandra-7B / + CE + BGE-M3 FT (full system)
+  & Salamandra-7B / + CE + BGE-M3 FT (fusion variant)
   & 0.9448$^\dagger$ & 0.9501$^\dagger$ \\[3pt]
-  & Mistral-7B-Instruct / + CE + BGE-M3 FT (full system)
+  & Mistral-7B-Instruct / + CE + BGE-M3 FT (fusion variant)
   & 0.9458$^\dagger$ & 0.9510$^\dagger$ \\[3pt]
-  & Teuken-7B-Instruct / + CE + BGE-M3 FT (full system)
+  & Teuken-7B-Instruct / + CE + BGE-M3 FT (fusion variant)
   & 0.9350$^\dagger$ & 0.9404$^\dagger$ \\[3pt]
   & DeepSeek-R1-Distill-Qwen-7B / LLM only
   & 0.9352$^\dagger$ & 0.9417$^\dagger$ \\[2pt]
-  & DeepSeek-R1-Distill-Qwen-7B / + CE + BGE-M3 FT (full system)
+  & DeepSeek-R1-Distill-Qwen-7B / + CE + BGE-M3 FT (fusion variant)
   & 0.9293$^\dagger$ & 0.9345$^\dagger$ \\[3pt]
   & Llama-3.1-8B-Instruct / LLM only
   & 0.8688$^\dagger$ & 0.8759$^\dagger$ \\[2pt]
-  & Llama-3.1-8B-Instruct / + CE + BGE-M3 FT (full system)
+  & Llama-3.1-8B-Instruct / + CE + BGE-M3 FT (fusion variant)
   & 0.8743$^\dagger$ & 0.8799$^\dagger$ \\[3pt]
-
-\midrule
-\multirow{2}{*}{\shortstack[l]{\textbf{Reference}\\\textbf{(full data)}}}
-  & BGE-M3 / original hybrid (no FT, no CE)
-  & 0.7456$^\ddagger$ & -- \\[1pt]
-  & BGE-M3 + CE + LLM / full system
-  & 0.7593$^\ddagger$ & -- \\
 
 \bottomrule
 \multicolumn{4}{@{}p{0.97\textwidth}@{}}{%
 \footnotesize
-Updated from \texttt{logs/eval\_ablation\_20519.out}.
-This grouping makes explicit that TF-IDF is the organiser baseline, BGE rows
-are literature-based baselines, and the listwise LLM rows correspond to our
-contribution and its ablations.
-Only the model families already discussed in this table are shown.
+Values marked $^\dagger$ come from the final validation ablation run. The
+grouping makes explicit that TF-IDF is the organiser baseline, BGE rows are
+literature-based baselines, and the listwise LLM rows correspond to our
+contribution and its ablations. Legacy full-data results are excluded because
+they are not directly comparable to the validation-split ablations.
 }
 \end{tabular}
 \end{table*}
