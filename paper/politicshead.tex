@@ -465,10 +465,13 @@ explicitly separates the two evaluation modes used in our experiments:
         label={[paneltitle]above left:Listwise-LLM Layer}] {};
 
       \node[mergebox] (llmonly) at (11.8, -9.2)
-      {\textbf{LLM-only Score}\\$s_{\mathrm{mode}} = s_{\mathrm{LLM}}$};
+      {\textbf{LLM-only Score (winning)}\\$s_{\mathrm{mode}} = s_{\mathrm{LLM}}$};
 
       \node[mergebox] (fullscore) at (11.8, -11.3)
-      {\textbf{Full-system Score}\\$s_{\mathrm{mode}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
+      {\textbf{Full-system Blend Score}\\$s_{\mathrm{mode}} = 0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
+
+      \node[notebox] (modesnote) at (15.1, -10.3)
+      {\textbf{Evaluation modes}\\LLM-only vs.\\full-system blend};
 
       \node[mergebox] (rank) at (11.8, -13.5)
       {\textbf{Final Ranking}\\$\mathrm{argsort}(s_{\mathrm{mode}})$};
@@ -478,6 +481,7 @@ explicitly separates the two evaluation modes used in our experiments:
       \draw[encarr] (encscore.south) -- node[midway, right, weight] {$0.4$} (fullscore.north);
       \draw[arr] (llmonly.south) -- ++(0,-0.8) -| (rank.west);
       \draw[arr] (fullscore.south) -- (rank.north);
+      \draw[noteconn] (modesnote.west) -- (fullscore.east);
 
     \end{tikzpicture}
   }
