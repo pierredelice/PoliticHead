@@ -66,7 +66,7 @@ case "$MODEL" in
     ;;
 esac
 
-# Model-specific schedule: conservative settings for the unstable families.
+# Model-specific schedule: keep LR tuning but standardize training length.
 EPOCHS=3
 LR=2e-4
 GRAD_ACCUM=16
@@ -74,15 +74,12 @@ LORA_R=64
 LORA_ALPHA=128
 case "$MODEL" in
   mistral)
-    EPOCHS=2
     LR=5e-5
     ;;
   salamandra)
-    EPOCHS=2
     LR=1e-4
     ;;
   teuken|eurollm|nemo)
-    EPOCHS=2
     LR=5e-5
     ;;
 esac

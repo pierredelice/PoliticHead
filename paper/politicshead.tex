@@ -748,7 +748,17 @@ checkpoint; the epoch-3 gap between train loss (1.001) and eval loss (1.327)
 indicates mild memorisation. Loss values are useful for checking convergence
 within a model family, but they are not directly comparable across tokenizers
 and chat templates; ranking quality is assessed by PA-nDCG and Top-1 in
-Table~\ref{tab:ablation}.
+Table~\ref{tab:ablation}. In practice, later Qwen reruns also showed that lower
+token-level validation loss does not always imply better PA-nDCG, so loss-based
+checkpoint selection should be treated as a proxy rather than as the final
+model-selection criterion.
+
+A later retraining attempt extended the Qwen adapter to six epochs
+(\texttt{logs/llm\_train\_20776.out}) and did not improve ranking quality. In
+the corresponding rerun (\texttt{logs/eval\_ablation\_20875.out}), the
+Qwen-only score dropped from PA-nDCG~=~0.9542 / Top-1~=~0.9610 to
+0.9175 / 0.9245. We therefore retain the 3-epoch configuration as the default
+training schedule in the final system.
 
 \begin{figure}[t]
   \centering

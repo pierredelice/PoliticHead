@@ -5,7 +5,7 @@
 #SBATCH --partition=gpu2
 #SBATCH --account=gpu
 #SBATCH --nodes=1
-#SBATCH --nodelist=ampere02
+#SBATCH --nodelist=ampere01
 #SBATCH --gres=gpu:4
 #SBATCH --cpus-per-task=32
 

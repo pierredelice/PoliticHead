@@ -84,13 +84,12 @@ case "$MODEL" in
     ;;
 esac
 
-# Model-specific schedule for full-data training (no held-out validation).
+# Unified schedule for full-data training (no held-out validation).
 EPOCHS=3
 LR=2e-4
 GRAD_ACCUM=16
 case "$MODEL" in
   llama|glm|mistral|teuken|eurollm|nemo)
-    EPOCHS=2
     LR=5e-5
     ;;
 esac
