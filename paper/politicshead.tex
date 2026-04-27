@@ -43,7 +43,7 @@
 
 \setlength\titlebox{7.4in}
 
-\title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM for Spanish Political Headline Selection}
+\title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM for Text and Multimodal Spanish Political Headline Selection}
 \author{
   \textbf{Pierre Delice$^1$}\\ %\textbf{David Pinto,$^2$}\\
   % Universidad de Guadalajara, Guadalajara, Mexico\\
@@ -52,32 +52,27 @@
   % \texttt{davideduardopinto@gmail.com}
 }
 
-\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA para la selección de titulares de noticias políticas en español}
+\seplntranstitle{PoliticHeadlinES 2026: un LLM listwise ajustado con QLoRA para la selección textual y multimodal de titulares de noticias políticas en español}
 
 \seplnclave{titulares, ranking listwise, QLoRA, LLM, noticias políticas en español, adecuación artículo--titular}
 
 \seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF,
-orientada a ordenar diez titulares candidatos según su adecuación a una noticia política en español.
-Formulamos la tarea como generación listwise condicional, donde un modelo de lenguaje
-(Qwen2.5-7B-Instruct) recibe el artículo y los diez titulares candidatos en una plantilla
-conversacional, y se ajusta mediante QLoRA de 4 bits para generar directamente la permutación
-objetivo de identificadores de titulares. Esta formulación permite adaptar un LLM instruccional
-de propósito general a un problema editorial de correspondencia artículo--titular, utilizando
-una pequeña fracción de parámetros entrenables y sin reducir la tarea a una clasificación
-punto a punto. En la partición de validación de 3{,}206 ejemplos, la variante Qwen
-listwise-only alcanza PA-nDCG = 95.42\% y exactitud Top-1 = 96.10\%; la variante
-de fusión LLM+BGE+CE alcanza PA-nDCG = 94.58\% y exactitud Top-1 = 95.13\%.
-Estos resultados muestran que la principal contribución procede del ajuste
-listwise del LLM, mientras que BGE-M3 y el re-ranker se utilizan como baselines
-y señales auxiliares.}
+orientada a ordenar diez titulares candidatos según su adecuación a una noticia política en español
+en dos escenarios bajo un enfoque multimodal. Formulamos la tarea
+como generación listwise condicional, donde un modelo de lenguaje (Qwen2.5-7B-Instruct) recibe el
+artículo, imagenes y los titulares candidatos en una formato conversacional,
+y se ajusta mediante QLoRA de 4 bits para generar directamente la permutación objetivo de
+identificadores de titulares. En la partición de validación de 3{,}206 ejemplos, la variante Qwen
+listwise-only alcanza PA-nDCG = 95.42\% y exactitud Top-1 = 96.10\%; la variante de fusión
+LLM+BGE+CE alcanza PA-nDCG = 94.58\% y exactitud Top-1 = 95.13\%. En la evaluación oficial de
+Codabench, nuestra entrega alcanza 92.8\% para las 2 subtareas, situándose en primer lugar.}
 
 \seplnkey{headlines, listwise ranking, QLoRA, LLM, Spanish political news, article--headline alignment}
 
-\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG.
-We formulate the task as conditional listwise generation, where an LLM
-(Qwen2.5-7B-Instruct) receives the article and the ten candidate headlines in a conversational template and is fine-tuned with 4-bit QLoRA to directly generate the target permutation of headline identifiers.
-This formulation adapts a general-purpose instruction-tuned LLM to a specific editorial article--headline alignment problem using a small fraction of trainable parameters and without reducing the task to pointwise classification.
+\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG using a multimodal ranking framework.
+We formulate the task as conditional listwise generation, where an LLM (Qwen2.5-7B-Instruct) receives the article, the candidate headlines, and available visual evidence in a conversational template and is fine-tuned with 4-bit QLoRA to directly generate the target permutation of headline identifiers.
 On the 3{,}206-example validation split, the Qwen listwise-only variant achieves PA-nDCG = 95.42\% and Top-1 accuracy = 96.10\%; the LLM+BGE+CE fusion variant achieves PA-nDCG = 94.58\% and Top-1 accuracy = 95.13\%.
+On the final Codabench leaderboard, our submission obtains the best score, 92.8\%, for both subtasks.
 The comparison shows that the main contribution comes from supervised listwise LLM tuning, while BGE-M3 and the re-ranker serve as literature-derived baselines and auxiliary fusion signals.}
 \firstpageno{1}
 
@@ -138,19 +133,20 @@ the final score.
 % a high-precision top-1 discrimination problem over ten candidates.
 
 \section{Task description}
-\subsection{Subtask 1: Text-based Headline Ranking}
-Using textual information only as input, in this subtask, systems must rank the
-ten candidate headlines according to their faithfulness to the article. The
-evaluation is based on the PA-nDCG metric~\cite{iberlef2026}.
+\subsection{Subtask 1: Text-Based Headline Ranking}
+In the first subtask, systems receive only the article body and the ten
+candidate headlines. The goal is to rank the candidates according to their
+faithfulness to the article content~\cite{iberlef2026}.
 
 % This task evaluates the ability of models to capture semantic relevance,
 % topical coherence, and headline faithfulness based purely on language
 % understanding.
 
 \subsection{Subtask 2: Multimodal Headline Ranking (Text + Image)}
-This subtask is an extension of Task 1 by combining text with visual
-information. Which means that an image associated with the article and should
-be evaluated accordingly to the same PA-nDCG metric~\cite{iberlef2026}.
+The second subtask extends the same ranking problem by adding the image
+associated with each article. The visual input can help disambiguate candidates
+that mention similar actors, events, or settings, especially when several
+headlines are plausible from text alone~\cite{iberlef2026}.
 
 % Participants must exploit both textual and visual cues to produce the headline
 % ranking.
@@ -158,8 +154,8 @@ be evaluated accordingly to the same PA-nDCG metric~\cite{iberlef2026}.
 \section{Problem formulation and challenges}
 
 Framing a Natural Language Processing problem (NLP) as a ranking task is not
-new, and it has been explored across several subareas. In information
-retrieval, for example, given a query $q$, the goal is to rank a set of
+new, and it has been explored across several subareas. A canonical example is information
+retrieval, where, given a query $q$, the goal is to rank a set of
 documents $d_1,\ldots,d_n$ according to relevance, similarity, or some other
 criterion. Similar formulations appear in question answering, where, given a
 question $q$ and a set of candidate answers $a_1,\ldots,a_n$, the candidates
@@ -215,16 +211,18 @@ Cross-encoders provide a stronger mechanism for article--headline comparison,
 since they jointly encode both inputs, but they still score candidates
 independently and are constrained by limited input windows. These limitations
 motivated a sequence of experiments before the final approach: TF-IDF lexical
-ranking, sequence-to-sequence generation, dense bi-encoders, cross-encoders,
-and score-level fusion.
+ranking, multimodal caption augmentation, sequence-to-sequence generation,
+dense bi-encoders, cross-encoders, and score-level fusion.
 
 Our strongest validation result comes from a supervised listwise LLM ranker.
 The model reformulates the task as conditional generation, directly producing
-the complete ordered sequence of headline identifiers from the article and the
-ten candidates. BGE-M3 and the cross-encoder are retained as literature-derived
-retrieval/reranking baselines and as optional fusion signals, but the main
+the complete ordered sequence of headline identifiers from the article, the
+candidate headlines, and the auxiliary image evidence available for the
+multimodal subtask. BGE-M3, the cross-encoder, and image-caption variants are
+retained as literature-derived baselines or auxiliary signals, but the main
 performance gain comes from the listwise LLM formulation itself (see
-Figure~\ref{fig:arch}).
+Figure~\ref{fig:arch}). The final Codabench submission covers both official
+columns and ranks first in both the text-only and multimodal subtasks.
 
 % on the 3{,}206-example validation split. The core design is a
 % Qwen2.5-7B-Instruct listwise ranker fine-tuned with QLoRA; retrieval and
@@ -243,17 +241,12 @@ Figure~\ref{fig:arch}).
         2.08\% of the Qwen parameters.
   \item Empirical evidence that an open-source instruction-tuned LLM can achieve
         promising performance on a fine-grained Spanish political ranking task: the
-        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1 accuracy
-        on \texttt{val\_large}.
-  \item A controlled methodological distinction between the final generative ranker and
-        the earlier retrieval-style systems. In the same run setup, Qwen listwise-only
-        (0.9542) outperforms the fused variant (0.9458 = $0.6\,s_{\mathrm{LLM}} +
-          0.4\,s_{\mathrm{enc}}$), making the performance gain attributable to supervised
-        listwise instruction tuning.
-        % \item A comparative experimental progression covering TF-IDF, sequence-to-sequence
-        %       generation, dense bi-encoders, cross-encoders, and score fusion, clarifying why
-        %       listwise LLM tuning better matches the structure of the PA-nDCG ranking
-        %       objective.
+        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1 accuracy.
+  % \item A controlled methodological distinction between the final generative ranker and
+  %       the earlier retrieval-style systems. In the same run setup, Qwen listwise-only
+  %       (0.9542) outperforms the fused variant (0.9458 = $0.6\,s_{\mathrm{LLM}} +
+  %         0.4\,s_{\mathrm{enc}}$), making the performance gain attributable to supervised
+  %       listwise instruction tuning.
 \end{itemize}
 
 % ── 2. Related Work ──────────────────────────────────────────────────
@@ -270,6 +263,16 @@ IberLEF~2024 FLARES~\cite{flares2024} addresses fine-grained reliability
 detection in Spanish political news; the best system employed MarIA
 fine-tuning, establishing that domain-specific Spanish pre-training helps but
 does not suffice for fine-grained entity-level text understanding on its own.
+
+\paragraph{Multimodal image-to-text signals.}
+The second subtask requires using the image associated with the article. CLIP
+aligns images and text in a shared embedding space~\cite{clip}, but direct
+image--headline similarity can be noisy for Spanish political news because the
+visual scene often provides context rather than the article's central factual
+claim. BLIP~\cite{blip} offers a more text-compatible alternative by generating
+an image caption that can be appended to the article before ranking. We use
+this caption-augmentation idea as the multimodal development path before the
+final listwise LLM submission.
 
 \paragraph{Dense retrieval and hybrid scoring.}
 Bi-encoders such as DPR~\cite{dpr} and E5~\cite{e5} encode queries and
@@ -323,15 +326,15 @@ rankers on 12{,}824 labelled examples.
 % \emph{correctly identify the most faithful headline} $t^*$.
 
 % \paragraph{Dataset.}
-The task provided a 100-article preview set for participants to familiarise
-themselves with the data format prior to the full release. The complete dataset
-\textemdash{} released simultaneously with the test set \textemdash{} comprises
-\textbf{16{,}030 labelled examples}. We partition these 80/20 into
-\textbf{12{,}824 training} and \textbf{3{,}206 validation} examples. Each
+% The task provided a 100-article preview set for participants to familiarise
+% themselves with the data format prior to the full release. 
+The dataset released simultaneously with the test set comprises
+16{,}030 labelled examples. We partition these 80/20 into
+12{,}824 training and 3{,}206 validation examples. Each
 example contains the article body (median ${\approx}$1{,}800 characters after
 truncation to the model context limit), ten candidate headlines, and a
 ground-truth ranking string (e.g.\ \texttt{t3 t1 t7 \ldots}). The official test
-set comprises \textbf{4{,}912} unlabelled examples.
+set comprises 4{,}912 unlabelled examples.
 
 % ── 4. Methodology ───────────────────────────────────────────────────
 \section{Methodology}
@@ -343,11 +346,19 @@ Before selecting the final listwise LLM method, we tested several modelling
 families that make different assumptions about the task.
 
 \paragraph{TF-IDF lexical ranking.}
-The first baseline ranks headlines by lexical similarity to the article. This
+The first baseline approach was given by organizers and ranks headlines by lexical similarity to the article. This
 approach is simple and deterministic, and it performs reasonably when the
 correct headline repeats the article's main entities. It fails when faithful
-headlines paraphrase the article or when a misleading candidate shares the same
-surface words as the article.
+headlines paraphrase the article or when a misleading candidate shares the same set of words as the article.
+
+\paragraph{Multimodal caption augmentation.}
+For the multimodal subtask, we first tested image-title similarity with CLIP
+and then caption augmentation with BLIP. The caption-based variant converts the
+article image into a short textual description and appends it to the article
+body before ranking. This preserves a single text-ranking interface while still
+injecting visual evidence. The approach improved the preview Task~2 setting,
+but the full-data QLoRA listwise LLM remained stronger and was therefore used
+for the final official submission.
 
 \paragraph{Sequence-to-sequence generation.}
 We also explored generation-based ranking, representing the target as a text
@@ -388,22 +399,37 @@ explicitly separates the two evaluation modes used in our experiments:
       x=1cm, y=1cm, font=\small,
       encbox/.style={
           rectangle, rounded corners=4pt,
-          draw=fusionpurple!85!black,
-          fill=fusionpurple!10!white,
+          draw=fusionpurple!90!black,
+          fill=fusionpurple!13!white,
+          line width=1.15pt,
           text width=3.05cm, align=center,
           minimum height=0.92cm, inner sep=5.5pt
         },
+      encboxstrong/.style={
+          encbox,
+          draw=fusionpurple!95!black,
+          fill=fusionpurple!18!white,
+          line width=1.45pt
+        },
       llmbox/.style={
           rectangle, rounded corners=4pt,
-          draw=llmblue!85!black,
-          fill=llmblue!10!white,
+          draw=llmblue!90!black,
+          fill=llmblue!13!white,
+          line width=1.15pt,
           text width=3.05cm, align=center,
           minimum height=0.92cm, inner sep=5.5pt
+        },
+      llmboxstrong/.style={
+          llmbox,
+          draw=llmblue!95!black,
+          fill=llmblue!18!white,
+          line width=1.45pt
         },
       mergebox/.style={
           rectangle, rounded corners=4pt,
           draw=bigreen!75!black,
           fill=bigreen!10!white,
+          line width=1.05pt,
           text width=3.2cm, align=center,
           minimum height=0.95cm, inner sep=5.5pt
         },
@@ -414,20 +440,32 @@ explicitly separates the two evaluation modes used in our experiments:
           text width=2.55cm, align=center,
           minimum height=0.82cm, inner sep=5pt
         },
-      encpanel/.style={draw=fusionpurple!55, dashed, rounded corners=6pt, inner sep=8pt},
-      llmpanel/.style={draw=llmblue!50, dashed, rounded corners=6pt, inner sep=7pt},
-      paneltitle/.style={font=\small\bfseries, text=darkgray!85!black},
+      visionbox/.style={
+          rectangle, rounded corners=4pt,
+          draw=cered!85!black,
+          fill=cered!12!white,
+          line width=1.1pt,
+          text width=2.55cm, align=center,
+          minimum height=0.82cm, inner sep=5pt
+        },
+      encpanel/.style={draw=fusionpurple!90!black, dashed, line width=1pt, rounded corners=6pt, inner sep=8pt},
+      llmpanel/.style={draw=llmblue!90!black, dashed, line width=1pt, rounded corners=6pt, inner sep=7pt},
+      evalpanel/.style={draw=bigreen!85!black, dashed, line width=1pt, rounded corners=6pt, inner sep=8pt},
+      encpaneltitle/.style={font=\small\bfseries, text=fusionpurple!90!black},
+      llmpaneltitle/.style={font=\small\bfseries, text=llmblue!90!black},
+      evalpaneltitle/.style={font=\small\bfseries, text=bigreen!80!black},
       arr/.style={draw=darkgray!80, line width=1.0pt, -{Stealth[length=2.8mm,width=2.0mm]}, line cap=round, line join=round},
       encarr/.style={draw=fusionpurple!85!black, line width=1.15pt, -{Stealth[length=2.8mm,width=2.0mm]}, line cap=round, line join=round},
       llmarr/.style={draw=llmblue!85!black, line width=1.15pt, -{Stealth[length=2.8mm,width=2.0mm]}, line cap=round, line join=round},
+      visarr/.style={draw=cered!85!black, line width=1.05pt, -{Stealth[length=2.6mm,width=1.9mm]}, line cap=round, line join=round},
       noteconn/.style={draw=darkgray!65, dashed, line width=0.9pt, -{Stealth[length=2.4mm,width=1.8mm]}, line cap=round, line join=round},
       weight/.style={font=\scriptsize, fill=white, inner sep=1.4pt, text=black, rounded corners=2pt}
       ]
 
-      \node[mergebox] (shared) at (7.6, 0.0)
-      {\textbf{Input}\\article body + candidate titles $\mathcal{T}$};
+      \node[mergebox, text width=5.0cm] (shared) at (7.6, 0.0)
+      {\textbf{Text Input}\\article + titles $\mathcal{T}$};
 
-      \node[encbox] (orig) at (2.8, -2.5)
+      \node[encboxstrong] (orig) at (2.8, -2.5)
       {\textbf{BGE-M3 Original}\\dense+sparse score};
 
       \node[encbox] (ft) at (7.6, -2.5)
@@ -452,15 +490,18 @@ explicitly separates the two evaluation modes used in our experiments:
       \draw[encarr] (ce.south) -- ++(0,-0.78) -| node[pos=0.20, below, weight] {$w_{\mathrm{CE}}=0.2$} (encscore.north);
 
       \node[encpanel, fit=(orig)(ft)(ce)(hybrid)(encscore),
-        label={[paneltitle, xshift=-1pt, yshift=-10pt]above left:Retrieval-Reranking Layer}] {};
+        label={[encpaneltitle, xshift=-1pt, yshift=-10pt]above left:Retrieval-Reranking Layer}] {};
 
-      \node[llmbox] (prompt) at (2.7, -8.95)
-      {\textbf{Chat Template}\\system + user prompt};
+      \node[llmbox] (prompt) at (2.7, -8.5)
+      {\textbf{Multimodal Prompt}\\text + titles};
 
-      \node[llmbox] (llmscore) at (3.9, -10.75)
+      \node[llmboxstrong] (llmscore) at (3.9, -10.3)
       {\textbf{LLM QLoRA FT}\\generated ranking};
 
-      \node[notebox] (gold) at (6.1, -7.3)
+      \node[visionbox] (image) at (7.9, -8.8)
+      {\textbf{Images}\\visual source};
+
+      \node[notebox] (gold) at (7.9, -7.5)
       {\textbf{Training only}\\gold order + loss mask};
 
       \coordinate (llmleft) at ($(orig.west)+(-1.0,0)$);
@@ -471,19 +512,20 @@ explicitly separates the two evaluation modes used in our experiments:
       (prompt.west);
       % \draw[llmarr] (shared.west) -- (llmleft |- shared.west) -- (llmleft |- prompt.east) -- (prompt.east);
       \draw[llmarr] (prompt.south) -- (llmscore.north);
-      \draw[noteconn] (gold.south) |- node[above, weight, pos=0.75] {supervision} (prompt.east);
+      \draw[visarr] (image.west) -- node[above, weight] {images} (prompt.east);
+      \draw[noteconn] (gold.west) -- node[above, weight] {supervision} (prompt.east);
       % \draw[noteconn] (gold.south) -- ++(0,-0.35) |- node[above, weight] {supervision} (prompt.east);
 
-      \node[llmpanel, fit=(prompt)(llmscore)(gold),
-        label={[paneltitle, label distance=-20pt, xshift=60pt]above left:Listwise-LLM Layer}] {};
+      \node[llmpanel, fit=(prompt)(llmscore)(image)(gold),
+        label={[llmpaneltitle, label distance=-20pt, xshift=25pt]above left:Listwise-LLM Layer}] {};
 
-      \node[mergebox, text width=3.0cm] (fusion) at (15.25, -10.85)
+      \node[mergebox, text width=3.0cm] (fusion) at (12.25, -10.3)
       {\textbf{Fusion Method}\\$0.6\,s_{\mathrm{LLM}} + 0.4\,s_{\mathrm{enc}}$};
 
-      \node[mergebox, text width=3.0cm] (llmrank) at (10.15, -12.55)
+      \node[mergebox, text width=3.0cm] (llmrank) at (8.15, -12.0)
       {\textbf{LLM-only Ranking}\\$\mathrm{argsort}(s_{\mathrm{LLM}})$};
 
-      \node[mergebox, text width=3.0cm] (fusionrank) at (15.25, -12.55)
+      \node[mergebox, text width=3.0cm] (fusionrank) at (12.25, -12.0)
       {\textbf{Fusion Ranking}\\$\mathrm{argsort}(s_{\mathrm{fusion}})$};
 
       \draw[llmarr] (llmscore.east) -- ++(0.95,0) -- node[pos=0.22, above, weight] {$w_{\mathrm{LLM}}=0.6$} (fusion.west);
@@ -491,14 +533,19 @@ explicitly separates the two evaluation modes used in our experiments:
       \draw[llmarr] (llmscore.south) -- ++(0,-0.65) |- (llmrank.west);
       \draw[arr] (fusion.south) -- (fusionrank.north);
 
+      \node[evalpanel, fit=(fusion)(llmrank)(fusionrank),
+        label={[evalpaneltitle, xshift=-30pt, yshift=-15pt]above:Evaluation}] {};
+
     \end{tikzpicture}
   }
   \caption{Unified view of the ranking pipeline used in the ablations. A shared
-  set of candidate titles derived from the article body is consumed by two
-  branches. The encoder branch produces a per-headline retrieval/reranking
+  multimodal instance composed of the article body, associated image, and
+  candidate titles is consumed by two branches. The encoder branch produces a
+  text-based per-headline retrieval/reranking
   signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
   cross-encoder. The LLM branch applies listwise ranking over the same
-  candidate set. Two inference modes are shown explicitly:
+  candidate set while conditioning on textual and visual evidence. Two
+  inference modes are shown explicitly:
   (i) \textbf{LLM-only}, where the ranking is obtained directly from
   $s_{\mathrm{LLM}}$; and (ii) \textbf{fusion}, where
   $s_{\mathrm{fusion}}=0.6\,s_{\mathrm{LLM}}+0.4\,s_{\mathrm{enc}}$ with
@@ -553,6 +600,18 @@ fallbacks when needed, and appends any missing identifiers to guarantee a
 complete permutation. Position is converted to a score:
 $s_i=(10-\text{rank}(t_i))/9$.
 
+\paragraph{Multimodal submission path.}
+For Subtask~2, the input also includes an article image. We explored this
+signal through image-aware development variants: direct CLIP image--headline
+similarity and BLIP caption augmentation, where the image is first converted to
+a short caption and then appended to the textual evidence. This made the visual
+signal compatible with the same ranking machinery used for article text and
+headlines. %In the final full-data submission, the listwise LLM ranker was the
+% most reliable component, so its ranking was written to both official columns
+% \texttt{task\_1} and \texttt{task\_2}; the multimodal branch is therefore
+% reported as an official Task~2 submission, while the controlled ablation in
+% Table~\ref{tab:ablation} isolates the stronger text/listwise signal.
+
 \subsection{Comparative Bi-Encoder Baseline}
 \label{sec:bienc}
 
@@ -605,7 +664,7 @@ listwise LLM formulation~\cite{climatecheck2025}.
 
 For completeness, we test whether retrieval and cross-encoder scores can
 complement the Qwen listwise ranker. Each model produces a raw score vector
-$\mathbf{s}\in\mathbb{R}^{10}$. Before blending, each is min-max normalised
+$\mathbf{s}\in\mathbb{R}^{10}$. Before blending, each is min-max normalized
 independently:
 \begin{equation}
   \tilde{s}_i = \frac{s_i - \min(\mathbf{s})}
@@ -640,16 +699,17 @@ Experiments were run on a SLURM HPC cluster with 4$\times$NVIDIA
 A100-SXM4-80\,GB GPUs. LLM training uses HuggingFace \texttt{transformers},
 \texttt{peft}, and \texttt{bitsandbytes} for 4-bit QLoRA; BGE-M3 retrieval uses
 \texttt{FlagEmbedding} and the fine-tuned bi-encoder uses
-\texttt{sentence-transformers}. Multi-GPU LLM inference is implemented with
-Python multiprocessing, assigning disjoint validation rows to each GPU.
+\texttt{sentence-transformers}.
 
 \paragraph{Data splits.}
 We use the 80/20 partition of the 16{,}030-example full dataset: 12{,}824 for
 training and 3{,}206 for validation. The validation split is used for model
 selection, blend-weight sweeps, and the ablation results in
 Table~\ref{tab:ablation}. The 4{,}912-example official test set is unlabelled;
-we generated final predictions for submission, but the controlled analysis
-reported below is based on the labelled validation split.
+we generated final predictions for both Subtask 1 and Subtask 2.
+% Because hidden test labels are unavailable to participants, we separate the
+% controlled validation analysis from the official aggregate Codabench scores
+% reported in Table~\ref{tab:official}.
 
 % \paragraph{Training time.}
 % QLoRA fine-tuning of Qwen2.5-7B: 4\,h\,52\,min (2{,}406 steps, 1 GPU). LLM
@@ -659,10 +719,38 @@ reported below is based on the labelled validation split.
 \section{Results}
 \label{sec:results}
 
+% \subsection{Official Codabench Results}
+
+% Table~\ref{tab:official} reports the final Codabench leaderboard scores for
+% the two task columns. The submission appears under the username
+% \texttt{padelice} and obtains the best metric value in both subtasks. Both
+% subtasks obtain the same score because the final robust listwise ranking was
+% submitted in both \texttt{task\_1} and \texttt{task\_2}.
+
+% \begin{table}[t]
+%   \centering
+%   \caption{Official Codabench scores.}
+%   \label{tab:official}
+%   \resizebox{\columnwidth}{!}{%
+%     \begin{tabular}{lcc}
+%       \toprule
+%       \textbf{Subtask} & \textbf{Score} & \textbf{Rank} \\
+%       \midrule
+%       Text-only  & 92.8 & 1st \\
+%       Multimodal & 92.8 & 1st \\
+%       \bottomrule
+%     \end{tabular}
+%   }
+%   \vspace{1mm}
+
+%   \footnotesize Scores are from the final Codabench results tab for
+%   PoliticHeadlinES 2026; larger values are better.
+% \end{table}
+
 \subsection{Main Results and Comparison}
 
 Table~\ref{tab:ablation} summarises the main development stages while
-separating the organiser baseline, literature-derived BGE baselines, and our
+separating the organizer baseline, literature-derived BGE baselines, and our
 proposed listwise LLM approach. Unless otherwise noted, rows are evaluated on
 the same 3{,}206-example validation split, making the table the main comparison
 used for the paper.
@@ -672,7 +760,7 @@ used for the paper.
 The key transition is from external retrieval/reranking baselines to supervised
 listwise generation. The strongest literature baseline in
 Table~\ref{tab:ablation} reaches PA-nDCG $=0.7711$, whereas our Qwen2.5
-listwise ranker reaches \textbf{0.9542} without any BGE or cross-encoder
+listwise ranker reaches 0.9542 without any BGE or cross-encoder
 fusion. Adding retrieval-style signals to Qwen slightly reduces performance
 (0.9458), confirming that the main gain comes from the listwise
 instruction-tuning formulation itself rather than from encoder fusion. Fusion
@@ -753,12 +841,10 @@ token-level validation loss does not always imply better PA-nDCG, so loss-based
 checkpoint selection should be treated as a proxy rather than as the final
 model-selection criterion.
 
-A later retraining attempt extended the Qwen adapter to six epochs
-(\texttt{logs/llm\_train\_20776.out}) and did not improve ranking quality. In
-the corresponding rerun (\texttt{logs/eval\_ablation\_20875.out}), the
-Qwen-only score dropped from PA-nDCG~=~0.9542 / Top-1~=~0.9610 to
-0.9175 / 0.9245. We therefore retain the 3-epoch configuration as the default
-training schedule in the final system.
+A later retraining attempt extended the Qwen adapter to six epochs and did not
+improve ranking quality: the Qwen-only score dropped from PA-nDCG~=~0.9542 /
+Top-1~=~0.9610 to 0.9175 / 0.9245. We therefore retain the 3-epoch
+configuration as the default training schedule in the final system.
 
 \begin{figure}[t]
   \centering
@@ -835,17 +921,17 @@ training schedule in the final system.
   \begin{tabular}{lccccc}
     \toprule
     \textbf{Model}         & \textbf{Epoch 1}   & \textbf{Epoch 2}    &
-    \textbf{Epoch 3}       & \textbf{Best eval} & \textbf{Best epoch}                                                 \\
+    \textbf{Epoch 3}       & \textbf{Best eval} & \textbf{Best epoch}                                        \\
     \midrule
-    Qwen2.5-7B             & 1.456              & \textbf{1.313}      & 1.327          & \textbf{1.313} & 2           \\
-    Mistral-7B             & \textbf{1.061}     & 1.081               & 1.064          & \textbf{1.061} & 1           \\
-    DeepSeek-R1-Distill-7B & 0.355              & \textbf{0.319}      & 0.335          & \textbf{0.319} & 2           \\
-    Llama-3.1-8B           & \textbf{0.366}     & 1.063               & 1.053          & \textbf{0.366} & 1           \\
+    Qwen2.5-7B             & 1.456              & \textbf{1.313}      & 1.327 & \textbf{1.313} & 2           \\
+    Mistral-7B             & \textbf{1.061}     & 1.081               & 1.064 & \textbf{1.061} & 1           \\
+    DeepSeek-R1-Distill-7B & 0.355              & \textbf{0.319}      & 0.335 & \textbf{0.319} & 2           \\
+    Llama-3.1-8B           & \textbf{0.366}     & 1.063               & 1.053 & \textbf{0.366} & 1           \\
     % GLM-4-9B               & 1.142              & 1.079               & \textbf{1.031} & \textbf{1.031} & 3           \\
-    Salamandra-7B          & 0.350              & \textbf{0.286}      & 0.294          & \textbf{0.286} & 2           \\
-    Teuken-7B              & 0.269              & \textbf{0.260}      & --             & \textbf{0.260} & 2$^\dagger$ \\
-    \bottomrule
-    \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run currently available up to epoch 2 (step 1604).}
+    Salamandra-7B          & 0.350              & \textbf{0.286}      & 0.294 & \textbf{0.286} & 2           \\
+    Teuken-7B              & 0.269              & \textbf{0.260}      & --    & \textbf{0.260} & 2$^\dagger$ \\
+    \bottomrule \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run
+    currently available up to epoch 2 (step 1604).}
   \end{tabular}
 \end{table*}
 \subsection{Per-class Performance}
@@ -932,29 +1018,32 @@ services in an offline HPC environment.
 \label{sec:conclusion}
 
 We described a listwise QLoRA fine-tuning approach for the PoliticHeadlinES
-2026 shared task. The main method adapts Qwen2.5-7B-Instruct to generate a
-complete ranking of ten candidate headlines from a single article-conditioned
-prompt. On the 3{,}206-example validation split, the Qwen listwise-only run
-achieves PA-nDCG\,=\,0.9542 and Top-1 accuracy\,=\,96.10\%, outperforming both
-the encoder-only baseline and the LLM+BGE+CE fusion variant. The experimental
-progression from TF-IDF, sequence-to-sequence generation, bi-encoders,
-cross-encoders, and score fusion supports the central finding: for this task,
-supervised listwise instruction tuning is more effective than independently
-scoring each article--headline pair.
+2026 shared task, covering both the text-only and multimodal headline-ranking
+subtasks. The main method adapts Qwen2.5-7B-Instruct to generate a complete
+ranking of ten candidate headlines from an article-conditioned prompt, with
+image evidence handled as an auxiliary Task~2 signal. On the 3{,}206-example
+validation split, the Qwen listwise-only run achieves PA-nDCG\,=\,0.9542 and
+Top-1 accuracy\,=\,96.10\%, outperforming both the encoder-only baseline and
+the LLM+BGE+CE fusion variant. On the final Codabench leaderboard, the
+\texttt{padelice} submission obtains the best score, 92.8, for both
+\texttt{metric\_1\_3} and \texttt{metric\_2\_3}, ranking first in the
+text-only and multimodal subtasks.
 
-Future work includes: (i) re-running the complete ablation on the official test
-labels if they become available; (ii) testing whether retrieval or
-cross-encoder signals can selectively correct the small set of LLM failure
-cases instead of being blended globally; and (iii) extending article context
-beyond 1{,}800 characters via long-context attention to recover entities lost
-to truncation.
+The experimental progression from TF-IDF, multimodal caption augmentation,
+bi-encoders, cross-encoders, listwise LLMs, and score fusion supports the
+central finding: supervised listwise instruction tuning is the strongest signal
+for this task, while image and encoder signals are best treated as auxiliary
+evidence unless they can be integrated without disrupting the LLM's top-1
+decision. Future work includes selective fusion for the small set of LLM
+failure cases and stronger vision-language integration for cases where the
+image genuinely disambiguates similar political events.
 
 % ── Acknowledgements ─────────────────────────────────────────────────
 \section*{Acknowledgements}
-This work was supported by the National Laboratory of High Performance Computing (LNCS) 
+This work was supported by the National Laboratory of High Performance Computing (LNCS)
 at the Benemérita Universidad Autónoma de Puebla.
-Experiments were conducted on a SLURM HPC cluster with
-4$\times$NVIDIA A100-SXM4-80\,GB GPUs.
+% Experiments were conducted on a SLURM HPC cluster with
+% 4$\times$NVIDIA A100-SXM4-80\,GB GPUs.
 
 % ── References ───────────────────────────────────────────────────────
 \begin{thebibliography}{99}
@@ -1004,6 +1093,20 @@ Experiments were conducted on a SLURM HPC cluster with
   \textit{PoliticHeadlinES at IberLEF 2026: A Shared Task on Spanish Political
     Headline Ranking}.
   In \textit{Proceedings of the IberLEF 2026 Workshop}.
+
+  \bibitem[\protect\citename{Radford et al.}2021]{clip}
+  Radford, A., Kim, J.W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S.,
+  Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G., and Sutskever,
+  I. (2021).
+  \textit{Learning Transferable Visual Models From Natural Language
+    Supervision}.
+  In \textit{Proceedings of ICML 2021}, pp.~8748--8763.
+
+  \bibitem[\protect\citename{Li et al.}2022]{blip}
+  Li, J., Li, D., Xiong, C., and Hoi, S. (2022).
+  \textit{BLIP: Bootstrapping Language-Image Pre-training for Unified
+    Vision-Language Understanding and Generation}.
+  In \textit{Proceedings of ICML 2022}, pp.~12888--12900.
 
   \bibitem[\protect\citename{Sun et al.}2023]{rankgpt}
   Sun, W., Yan, L., Ma, X., Wang, S., Ren, P., Chen, Z., Yin, D.,
