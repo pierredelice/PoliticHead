@@ -1,31 +1,15 @@
-\documentclass[a4paper,11pt,twocolumn,twoside]{article}
+\documentclass{../CEURART/ceurart}
 
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage{sepln}
-\usepackage{fullname}
-\usepackage[utf8]{inputenc}
+\sloppy
+
 \usepackage[english]{babel}
-\usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
-\usepackage{latexsym}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{amsmath}
-\usepackage{xcolor}
-\usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{pgfplots}
 \usepackage{tikz}
 \usepackage{makecell}
-
-\usetikzlibrary{arrows.meta,fit,positioning,calc}
-
-\definecolor{fusionpurple}{RGB}{123,63,191}
-\definecolor{llmblue}{RGB}{52,120,246}
-\definecolor{bigreen}{RGB}{52,168,83}
-\definecolor{cered}{RGB}{234,67,53}
-\definecolor{darkgray}{RGB}{70,70,70}
 
 \usetikzlibrary{arrows.meta,calc,shapes.geometric,positioning,
                 fit,backgrounds,decorations.pathreplacing}
@@ -41,43 +25,44 @@
 \colorlet{bigreenmid}{bigreen!55!white}
 \colorlet{ceredmid}{cered!55!white}
 
-\setlength\titlebox{7.4in}
-
-\title{PoliticHeadlinES 2026: A QLoRA-Tuned Listwise LLM for Multimodal Headline Ranking in Spanish Political News}
-
-\author{
-  \textbf{Pierre Delice}, \textbf{Victor Morales} and \textbf{David Pinto}\\
-  Benem\'erita Universidad Aut\'onoma de Puebla, Puebla, Mexico\\
-  \texttt{pierre.delice@ieee.org, victorg.morales@viep.com.mx}\\
-  \texttt{david.pinto@correo.buap.mx}
-}
-
-\seplntranstitle{PoliticHeadlinES 2026: Ajuste de un LLM con QLoRA para la clasificación multimodal de titulares de noticias políticas en español}
-
-\seplnclave{titulares, ranking listwise, QLoRA, LLM, noticias políticas en español, adecuación artículo--titular}
-
-\seplnresumen{Presentamos nuestro sistema para la tarea compartida PoliticHeadlinES 2026 de IberLEF,
-orientada a ordenar diez titulares candidatos según su adecuación a una noticia política en español
-en dos escenarios bajo un enfoque multimodal. Formulamos la tarea
-como generación listwise condicional, donde un modelo de lenguaje (Qwen2.5-7B-Instruct) recibe el
-artículo, imagenes y los titulares candidatos en una formato conversacional,
-y se ajusta mediante QLoRA de 4 bits para generar directamente la permutación objetivo de
-identificadores de titulares. En la partición de validación de 3{,}206 ejemplos, la variante Qwen
-listwise-only alcanza PA-nDCG = 95.42\% y exactitud Top-1 = 96.10\%; la variante de fusión
-LLM+BGE+CE alcanza PA-nDCG = 94.58\% y exactitud Top-1 = 95.13\%. En la evaluación oficial de
-Codabench, nuestra entrega alcanza 92.8\% para las 2 subtareas, situándose en primer lugar.}
-
-\seplnkey{headlines, listwise ranking, QLoRA, LLM, Spanish political news, article--headline alignment}
-
-\seplnabstract{We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG using a multimodal ranking framework.
-We formulate the task as conditional listwise generation, where an LLM (Qwen2.5-7B-Instruct) receives the article, the candidate headlines, and available visual evidence in a conversational template and is fine-tuned with 4-bit QLoRA to directly generate the target permutation of headline identifiers.
-On the 3{,}206-example validation split, the Qwen listwise-only variant achieves PA-nDCG = 95.42\% and Top-1 accuracy = 96.10\%; the LLM+BGE+CE fusion variant achieves PA-nDCG = 94.58\% and Top-1 accuracy = 95.13\%.
-On the final Codabench leaderboard, our submission obtains the best score, 92.8\%, for both subtasks.
-The comparison shows that the main contribution comes from supervised listwise LLM tuning, while BGE-M3 and the re-ranker serve as literature-derived baselines and auxiliary fusion signals.}
-\firstpageno{1}
-
 \begin{document}
-\label{firstpage} \maketitle
+
+\copyrightyear{2026}
+\copyrightclause{Copyright for this paper by its authors.
+  Use permitted under Creative Commons License Attribution 4.0
+  International (CC BY 4.0).}
+
+\conference{IberLEF 2026, September 2026, Le\'on, Spain}
+
+\title{LKE-BUAP at PoliticHeadlinES-IberLEF 2026: Listwise LLM Ranking for Multimodal Spanish Political Headline Classification}
+\title[mode=trans]{LKE-BUAP en PoliticHeadlinES-IberLEF 2026: Clasificación por eliminación de titulares de noticias políticas multimodales usando LLM}
+
+\author[1]{Pierre Delice}[orcid=0000-0002-4170-4405,email=pierre.delice@ieee.org]
+\cormark[1]
+\author[1]{Victor Morales}[orcid=0000-0002-6786-9232,email=victorg.morales@viep.com.mx]
+\fnmark[1]
+\author[1]{David Pinto}[orcid=0000-0002-8516-5925,email=david.pinto@correo.buap.mx]
+\fnmark[1]
+\address[1]{Benem\'erita Universidad Aut\'onoma de Puebla, Puebla, Mexico}
+\cortext[1]{Corresponding author.}
+\fntext[1]{These authors contributed equally.}
+
+\begin{abstract}
+  We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG, in both text-only and multimodal settings.
+  We formulate the task as conditional listwise generation, where an LLM (Qwen2.5-7B-Instruct) receives the article, the candidate headlines, and, in the multimodal setting, the associated image through a conversational template. The model is fine-tuned with 4-bit QLoRA to directly generate the target ranking of the candidate headlines.
+  Using a 20\% validation split from the training set, the Qwen listwise-only method achieves PA-nDCG = 95.42\% and Top-1 accuracy = 96.10\%. We select this method for our final submission, achieving PA-nDCG = 92.8\% on the official Codabench leaderboard for both subtasks.
+\end{abstract}
+
+\begin{keywords}
+  headlines \sep
+  listwise ranking \sep
+  QLoRA \sep
+  LLM \sep
+  Spanish political news \sep
+  article--headline alignment
+\end{keywords}
+
+\maketitle
 
 \section{Introduction}
 \label{sec:intro}
@@ -92,16 +77,17 @@ detection. For political news, selecting a headline that correctly aligns with
 the article's content is crucial for maintaining journalistic integrity and
 combating misinformation.
 
-In that perspective, the PoliticHeadlines task at IberLEF
-2026~\cite{iberlef2026} addresses this problem from a \emph{listwise ranking}
-approach. Given a Spanish political news article $a$ and ten candidate
-headlines $\mathcal{T}=\{t_1,\ldots,t_{10}\}$, the system must produce a
-complete preference ordering
+In that perspective, the PoliticHeadlinES shared task at IberLEF
+2026~\cite{overviewPoliticHeadlinES2026} addresses this problem from a
+\emph{listwise ranking} approach within the broader IberLEF 2026 evaluation
+campaign~\cite{iberlef2026overview}. Given a Spanish political news article $a$
+and ten candidate headlines $\mathcal{T}=\{t_1,\ldots,t_{10}\}$, the system
+must produce a complete preference ordering:
 \[
   \mathcal{O}=(t_{\pi_1} \succ t_{\pi_2} \succ \cdots \succ t_{\pi_{10}}),
 \]
 where $\pi$ is a permutation of $\{1,\ldots,10\}$ and $t_{\pi_1}$ denotes the
-headline judged to be the most faithful to the article. The remaining
+headline seemingly to be the most faithful to the article. The remaining
 candidates are ranked in decreasing order of faithfulness, from the most
 plausible alternative to the least faithful one, with exactly one headline
 being fully accurate.
@@ -109,14 +95,12 @@ being fully accurate.
 The official evaluation metric is \emph{Position-Aware nDCG} (PA-nDCG,
 $\alpha{=}0.9$):
 \begin{equation}
-  \resizebox{0.98\columnwidth}{!}{$
-      \mathrm{PA\text{-}nDCG}(\hat{r}, r^{*}) =
-      \begin{cases}
-        0                                                    & \text{if } \hat{r}_1 \neq r^{*}_1, \\[4pt]
-        \alpha + (1-\alpha)\cdot
-        \mathrm{nDCG}\!\left(\hat{r}_{2:}, r^{*}_{2:}\right) & \text{otherwise.}
-      \end{cases}
-    $}
+  \mathrm{PA\text{-}nDCG}(\hat{r}, r^{*}) =
+  \begin{cases}
+    0, & \hat{r}_1 \neq r^{*}_1, \\[2pt]
+    \alpha + (1-\alpha)\,\mathrm{nDCG}\!\left(\hat{r}_{2:}, r^{*}_{2:}\right),
+       & \hat{r}_1 = r^{*}_1.
+  \end{cases}
   \label{eq:pandcg}
 \end{equation}
 where $\hat{r}_1$ is the predicted top-ranked headline and $r^{*}_1$ is the
@@ -136,7 +120,7 @@ the final score.
 \subsection{Subtask 1: Text-Based Headline Ranking}
 In the first subtask, systems receive only the article body and the ten
 candidate headlines. The goal is to rank the candidates according to their
-faithfulness to the article content~\cite{iberlef2026}.
+faithfulness to the article content~\cite{overviewPoliticHeadlinES2026}.
 
 % This task evaluates the ability of models to capture semantic relevance,
 % topical coherence, and headline faithfulness based purely on language
@@ -146,7 +130,7 @@ faithfulness to the article content~\cite{iberlef2026}.
 The second subtask extends the same ranking problem by adding the image
 associated with each article. The visual input can help disambiguate candidates
 that mention similar actors, events, or settings, especially when several
-headlines are plausible from text alone~\cite{iberlef2026}.
+headlines are plausible from text alone~\cite{overviewPoliticHeadlinES2026}.
 
 % Participants must exploit both textual and visual cues to produce the headline
 % ranking.
@@ -154,8 +138,8 @@ headlines are plausible from text alone~\cite{iberlef2026}.
 \section{Problem formulation and challenges}
 
 Framing a Natural Language Processing problem (NLP) as a ranking task is not
-new, and it has been explored across several subareas. A canonical example is information
-retrieval, where, given a query $q$, the goal is to rank a set of
+new, and it has been explored across several subareas. A canonical example is
+information retrieval, where, given a query $q$, the goal is to rank a set of
 documents $d_1,\ldots,d_n$ according to relevance, similarity, or some other
 criterion. Similar formulations appear in question answering, where, given a
 question $q$ and a set of candidate answers $a_1,\ldots,a_n$, the candidates
@@ -221,8 +205,7 @@ candidate headlines, and the auxiliary image evidence available for the
 multimodal subtask. BGE-M3, the cross-encoder, and image-caption variants are
 retained as literature-derived baselines or auxiliary signals, but the main
 performance gain comes from the listwise LLM formulation itself (see
-Figure~\ref{fig:arch}). The final Codabench submission covers both official
-columns and ranks first in both the text-only and multimodal subtasks.
+Figure~\ref{fig:arch}).
 
 % on the 3{,}206-example validation split. The core design is a
 % Qwen2.5-7B-Instruct listwise ranker fine-tuned with QLoRA; retrieval and
@@ -241,12 +224,13 @@ columns and ranks first in both the text-only and multimodal subtasks.
         2.08\% of the Qwen parameters.
   \item Empirical evidence that an open-source instruction-tuned LLM can achieve
         promising performance on a fine-grained Spanish political ranking task: the
-        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1 accuracy.
-  % \item A controlled methodological distinction between the final generative ranker and
-  %       the earlier retrieval-style systems. In the same run setup, Qwen listwise-only
-  %       (0.9542) outperforms the fused variant (0.9458 = $0.6\,s_{\mathrm{LLM}} +
-  %         0.4\,s_{\mathrm{enc}}$), making the performance gain attributable to supervised
-  %       listwise instruction tuning.
+        Qwen QLoRA listwise-only run obtains 95.42\% PA-nDCG and 96.10\% Top-1
+        accuracy.
+        % \item A controlled methodological distinction between the final generative ranker and
+        %       the earlier retrieval-style systems. In the same run setup, Qwen listwise-only
+        %       (0.9542) outperforms the fused variant (0.9458 = $0.6\,s_{\mathrm{LLM}} +
+        %         0.4\,s_{\mathrm{enc}}$), making the performance gain attributable to supervised
+        %       listwise instruction tuning.
 \end{itemize}
 
 % ── 2. Related Work ──────────────────────────────────────────────────
@@ -328,10 +312,11 @@ rankers on 12{,}824 labelled examples.
 % \paragraph{Dataset.}
 % The task provided a 100-article preview set for participants to familiarise
 % themselves with the data format prior to the full release. 
-The dataset released simultaneously with the test set comprises
-16{,}030 labelled examples. We partition these 80/20 into
-12{,}824 training and 3{,}206 validation examples. Each
-example contains the article body (median ${\approx}$1{,}800 characters after
+The task data are derived from the Spanish PoliSUM-2025 resource for political
+news summarisation and editorial fidelity evaluation~\cite{pan2026spanish}. The
+shared-task release comprises 16{,}030 labelled examples. We partition these
+80/20 into 12{,}824 training and 3{,}206 validation examples. Each example
+contains the article body (median ${\approx}$1{,}800 characters after
 truncation to the model context limit), ten candidate headlines, and a
 ground-truth ranking string (e.g.\ \texttt{t3 t1 t7 \ldots}). The official test
 set comprises 4{,}912 unlabelled examples.
@@ -346,10 +331,11 @@ Before selecting the final listwise LLM method, we tested several modelling
 families that make different assumptions about the task.
 
 \paragraph{TF-IDF lexical ranking.}
-The first baseline approach was given by organizers and ranks headlines by lexical similarity to the article. This
-approach is simple and deterministic, and it performs reasonably when the
-correct headline repeats the article's main entities. It fails when faithful
-headlines paraphrase the article or when a misleading candidate shares the same set of words as the article.
+The first baseline approach was given by organizers and ranks headlines by
+lexical similarity to the article. This approach is simple and deterministic,
+and it performs reasonably when the correct headline repeats the article's main
+entities. It fails when faithful headlines paraphrase the article or when a
+misleading candidate shares the same set of words as the article.
 
 \paragraph{Multimodal caption augmentation.}
 For the multimodal subtask, we first tested image-title similarity with CLIP
@@ -392,7 +378,7 @@ prompt and is trained to generate the complete ranking string. The figure
 explicitly separates the two evaluation modes used in our experiments:
 \emph{LLM-only} scoring on the left and \emph{fusion} scoring on the right.
 
-\begin{figure*}[t]
+\begin{figure}[t]
   \centering
   \resizebox{0.96\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -538,20 +524,20 @@ explicitly separates the two evaluation modes used in our experiments:
 
     \end{tikzpicture}
   }
-  \caption{Unified view of the ranking pipeline used in the ablations. A shared
-  multimodal instance composed of the article body, associated image, and
-  candidate titles is consumed by two branches. The encoder branch produces a
-  text-based per-headline retrieval/reranking
-  signal from original BGE-M3, LoRA-adapted BGE-M3, and an optional
-  cross-encoder. The LLM branch applies listwise ranking over the same
-  candidate set while conditioning on textual and visual evidence. Two
-  inference modes are shown explicitly:
-  (i) \textbf{LLM-only}, where the ranking is obtained directly from
-  $s_{\mathrm{LLM}}$; and (ii) \textbf{fusion}, where
+  \caption{Unified view of the ranking pipeline using LLM QLoRA, BGE-M3, and cross-encoder.}
+  \label{fig:arch}
+  \par\smallskip
+  {\footnotesize\emph{Note.} A shared multimodal instance composed of the
+  article body, associated image, and candidate titles is processed by two
+  branches. The encoder branch combines original BGE-M3, LoRA-adapted BGE-M3,
+  and an optional cross-encoder to produce $s_{\mathrm{enc}}$. The LLM branch
+  performs listwise ranking over the same candidate set while conditioning on
+  textual and visual evidence to produce $s_{\mathrm{LLM}}$. Two inference
+  modes are evaluated: \textbf{LLM-only}, where the ranking is obtained
+  directly from $s_{\mathrm{LLM}}$, and \textbf{fusion}, where
   $s_{\mathrm{fusion}}=0.6\,s_{\mathrm{LLM}}+0.4\,s_{\mathrm{enc}}$ with
   $w_{\mathrm{FT}}=0.2$ and $w_{\mathrm{CE}}=0.2$ in the encoder branch.}
-  \label{fig:arch}
-\end{figure*}
+\end{figure}
 
 \subsection{Listwise LLM Ranker (Qwen2.5-7B QLoRA)}
 \label{sec:llm}
@@ -760,11 +746,11 @@ used for the paper.
 The key transition is from external retrieval/reranking baselines to supervised
 listwise generation. The strongest literature baseline in
 Table~\ref{tab:ablation} reaches PA-nDCG $=0.7711$, whereas our Qwen2.5
-listwise ranker reaches 0.9542 without any BGE or cross-encoder
-fusion. Adding retrieval-style signals to Qwen slightly reduces performance
-(0.9458), confirming that the main gain comes from the listwise
-instruction-tuning formulation itself rather than from encoder fusion. Fusion
-is therefore treated as an ablation path, not as the main reported model.
+listwise ranker reaches 0.9542 without any BGE or cross-encoder fusion. Adding
+retrieval-style signals to Qwen slightly reduces performance (0.9458),
+confirming that the main gain comes from the listwise instruction-tuning
+formulation itself rather than from encoder fusion. Fusion is therefore treated
+as an ablation path, not as the main reported model.
 
 \subsection{Ablation Study}
 
@@ -913,7 +899,7 @@ configuration as the default training schedule in the final system.
   \label{fig:loss}
 \end{figure}
 
-\begin{table*}[t]
+\begin{table}[t]
   \centering
   \caption{QLoRA eval-loss checkpoints from saved training logs.
     Lower is better only within the same model family and tokenizer.}
@@ -933,7 +919,7 @@ configuration as the default training schedule in the final system.
     \bottomrule \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run
     currently available up to epoch 2 (step 1604).}
   \end{tabular}
-\end{table*}
+\end{table}
 \subsection{Per-class Performance}
 
 Figure~\ref{fig:perclass} shows per-headline-position F1 for the Qwen-only run.
@@ -1026,8 +1012,8 @@ validation split, the Qwen listwise-only run achieves PA-nDCG\,=\,0.9542 and
 Top-1 accuracy\,=\,96.10\%, outperforming both the encoder-only baseline and
 the LLM+BGE+CE fusion variant. On the final Codabench leaderboard, the
 \texttt{padelice} submission obtains the best score, 92.8, for both
-\texttt{metric\_1\_3} and \texttt{metric\_2\_3}, ranking first in the
-text-only and multimodal subtasks.
+\texttt{metric\_1\_3} and \texttt{metric\_2\_3}, ranking first in the text-only
+and multimodal subtasks.
 
 The experimental progression from TF-IDF, multimodal caption augmentation,
 bi-encoders, cross-encoders, listwise LLMs, and score fusion supports the
@@ -1037,6 +1023,16 @@ evidence unless they can be integrated without disrupting the LLM's top-1
 decision. Future work includes selective fusion for the small set of LLM
 failure cases and stronger vision-language integration for cases where the
 image genuinely disambiguates similar political events.
+
+\section{Declaration on Generative AI}
+Generative AI was used in two distinct ways in this work. First, generative
+models are part of the system itself, including instruction-tuned LLMs for the
+ranking component and caption-generation models explored for the multimodal
+branch. Second, generative AI assistants were used during software prototyping
+and limited language editing of the manuscript. All experimental design
+decisions, result verification, interpretation, and the final written content
+were reviewed and validated by the authors, who take full responsibility for
+the paper.
 
 % ── Acknowledgements ─────────────────────────────────────────────────
 \section*{Acknowledgements}
@@ -1048,53 +1044,69 @@ at the Benemérita Universidad Autónoma de Puebla.
 % ── References ───────────────────────────────────────────────────────
 \begin{thebibliography}{99}
 
-  \bibitem[\protect\citename{Chen et al.}2024]{bgem3}
+  \bibitem[Chen et~al.(2024)]{bgem3}
   Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., and Liu, Z. (2024).
   \textit{M3-Embedding: Multi-Linguality, Multi-Functionality,
     Multi-Granularity Text Embeddings Through Self-Knowledge Distillation}.
   In \textit{Findings of ACL 2024}, pp.~2318--2335.
   arXiv:2402.03216.
 
-  \bibitem[\protect\citename{Dettmers et al.}2023]{dettmers2023qlora}
+  \bibitem[Dettmers et~al.(2023)]{dettmers2023qlora}
   Dettmers, T., Pagnoni, A., Holtzman, A., and Zettlemoyer, L. (2023).
   \textit{QLoRA: Efficient Finetuning of Quantized LLMs}.
   In \textit{Advances in Neural Information Processing Systems (NeurIPS)},
   vol.~36.
 
-  \bibitem[\protect\citename{Karpukhin et al.}2020]{dpr}
+  \bibitem[Karpukhin et~al.(2020)]{dpr}
   Karpukhin, V., O\u{g}uz, B., Min, S., Lewis, P., Wu, L., Edunov, S.,
   Chen, D., and Yih, W. (2020).
   \textit{Dense Passage Retrieval for Open-Domain Question Answering}.
   In \textit{Proceedings of EMNLP 2020}, pp.~6769--6781.
 
-  \bibitem[\protect\citename{Maynez et al.}2020]{faithfulness}
+  \bibitem[Maynez et~al.(2020)]{faithfulness}
   Maynez, J., Narayan, S., Bohnet, B., and McDonald, R. (2020).
   \textit{On Faithfulness and Factuality in Abstractive Summarization}.
   In \textit{Proceedings of ACL 2020}, pp.~1906--1919.
 
-  \bibitem[\protect\citename{Nogueira and Cho}2019]{monobert}
+  \bibitem[Nogueira and Cho(2019)]{monobert}
   Nogueira, R. and Cho, K. (2019).
   \textit{Passage Re-ranking with BERT}.
   arXiv:1901.04085.
 
-  \bibitem[\protect\citename{Nogueira et al.}2020]{monot5}
+  \bibitem[Nogueira et~al.(2020)]{monot5}
   Nogueira, R., Yang, W., Lin, J., and Cho, K. (2020).
   \textit{Document Ranking with a Pretrained Sequence-to-Sequence Model}.
   In \textit{Findings of EMNLP 2020}, pp.~708--718.
 
-  \bibitem[\protect\citename{Hu et al.}2022]{lora}
+  \bibitem[Hu et~al.(2022)]{lora}
   Hu, E., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L.,
   and Chen, W. (2022).
   \textit{LoRA: Low-Rank Adaptation of Large Language Models}.
   In \textit{Proceedings of ICLR 2022}.
 
-  \bibitem[\protect\citename{PoliticHeadlinES Task Organisers}2026]{iberlef2026}
-  PoliticHeadlinES Task Organisers. (2026).
-  \textit{PoliticHeadlinES at IberLEF 2026: A Shared Task on Spanish Political
-    Headline Ranking}.
-  In \textit{Proceedings of the IberLEF 2026 Workshop}.
+  \bibitem[G\'omez-Naval\'on et~al.(2026)]{overviewPoliticHeadlinES2026}
+  G\'omez-Naval\'on, J., Bernal-Beltr\'an, T., Pan, R., Garc\'{\i}a-S\'anchez,
+  F., Garc\'{\i}a-D\'{\i}az, J. A., and Valencia-Garc\'{\i}a, R. (2026).
+  \textit{Overview of PoliticHeadlinES at IberLEF 2026: Multimodal Headline
+    Ranking in Spanish Political News}. \textit{Procesamiento del Lenguaje
+    Natural}, 77.
 
-  \bibitem[\protect\citename{Radford et al.}2021]{clip}
+  \bibitem[Pan et~al.(2026)]{pan2026spanish}
+  Pan, R., Bernal-Beltr\'an, T., G\'omez-Naval\'on, J.,
+  Garc\'{\i}a-D\'{\i}az, J. A., and Valencia-Garc\'{\i}a, R. (2026).
+  \textit{Spanish PoliSUM-2025: Evaluating Stylistic and Editorial Fidelity in
+    Abstractive Summarization of Political News}. \textit{Procesamiento del
+    Lenguaje Natural}, 76, 177--189.
+
+  \bibitem[Bonet-Jover et~al.(2026)]{iberlef2026overview}
+  Bonet-Jover, A., Gonz\'alez-Barba, J. A., and Chiruzzo, L. (2026).
+  \textit{Overview of IberLEF 2026: Natural Language Processing Challenges for
+    Spanish and other Iberian Languages}. In \textit{Proceedings of the
+    Iberian Languages Evaluation Forum (IberLEF 2026), co-located with the
+    42nd Conference of the Spanish Society for Natural Language Processing
+    (SEPLN 2026)}, CEUR-WS.org.
+
+  \bibitem[Radford et~al.(2021)]{clip}
   Radford, A., Kim, J.W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S.,
   Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G., and Sutskever,
   I. (2021).
@@ -1102,46 +1114,46 @@ at the Benemérita Universidad Autónoma de Puebla.
     Supervision}.
   In \textit{Proceedings of ICML 2021}, pp.~8748--8763.
 
-  \bibitem[\protect\citename{Li et al.}2022]{blip}
+  \bibitem[Li et~al.(2022)]{blip}
   Li, J., Li, D., Xiong, C., and Hoi, S. (2022).
   \textit{BLIP: Bootstrapping Language-Image Pre-training for Unified
     Vision-Language Understanding and Generation}.
   In \textit{Proceedings of ICML 2022}, pp.~12888--12900.
 
-  \bibitem[\protect\citename{Sun et al.}2023]{rankgpt}
+  \bibitem[Sun et~al.(2023)]{rankgpt}
   Sun, W., Yan, L., Ma, X., Wang, S., Ren, P., Chen, Z., Yin, D.,
   and Ren, Z. (2023).
   \textit{Is ChatGPT Good at Search? Investigating Large Language Models
     as Re-ranking Agents}.
   In \textit{Proceedings of EMNLP 2023}, pp.~14918--14937.
 
-  \bibitem[\protect\citename{Ma et al.}2023]{rankllama}
+  \bibitem[Ma et~al.(2023)]{rankllama}
   Ma, X., Zhang, X., Pradeep, R., and Lin, J. (2023).
   \textit{Fine-tuning LLaMA for Multi-stage Text Retrieval}.
   arXiv:2310.08319.
 
-  \bibitem[\protect\citename{García-Díaz et al.}2024]{flares2024}
+  \bibitem[Garc\'{\i}a-D\'{\i}az et~al.(2024)]{flares2024}
   Garc\'{\i}a-D\'{\i}az, J.A., Garc\'{\i}a-S\'anchez, F.,
   Valencia-Garc\'{\i}a, R., et~al. (2024).
   \textit{Overview of FLARES at IberLEF 2024: Fine-grained Language-based
     Reliability Detection in Spanish News}.
   In \textit{Proceedings of IberLEF 2024}, CEUR-WS Vol-3756.
 
-  \bibitem[\protect\citename{Nikolaev et al.}2025]{factdebug2025}
+  \bibitem[Nikolaev et~al.(2025)]{factdebug2025}
   Nikolaev, E., Bondarenko, I., Aushev, I., Krikunov, V., Glinskii, A.,
   Konovalov, V., and Belikova, J. (2025).
   \textit{FactDebug at SemEval-2025 Task 7: Hybrid Retrieval Pipeline for
     Identifying Previously Fact-Checked Claims Across Multiple Languages}.
   In \textit{Proceedings of SemEval 2025}, pp.~2190--2196.
 
-  \bibitem[\protect\citename{Lin et al.}2025]{linpolitical2025}
+  \bibitem[Lin et~al.(2025)]{linpolitical2025}
   Lin, Y.-R. et~al. (2025).
   \textit{Using cross-encoders to measure the similarity of short texts
     in political science}.
   \textit{American Journal of Political Science}.
   doi:10.1111/ajps.12956.
 
-  \bibitem[\protect\citename{Wang et al.}2025]{climatecheck2025}
+  \bibitem[Wang et~al.(2025)]{climatecheck2025}
   Wang, J., Chen, K., Chen, Z., He, P., and Zheng, W. (2025).
   \textit{Winning ClimateCheck: A Multi-Stage System with BM25,
     BGE-Reranker Ensembles, and LLM-based Analysis for Scientific Abstract
@@ -1149,37 +1161,37 @@ at the Benemérita Universidad Autónoma de Puebla.
   In \textit{Proceedings of the Fifth Workshop on Scholarly Document
     Processing (SDP 2025)}, pp.~276--280.
 
-  \bibitem[\protect\citename{Dhole et al.}2025]{llmrerankers2025}
+  \bibitem[Dhole et~al.(2025)]{llmrerankers2025}
   Dhole, K. et~al. (2025).
   \textit{How Good are LLM-based Rerankers? An Empirical Analysis of
     State-of-the-Art Reranking Models}.
   In \textit{Findings of EMNLP 2025}. arXiv:2508.16757.
 
-  \bibitem[\protect\citename{Formal et al.}2021]{splade}
+  \bibitem[Formal et~al.(2021)]{splade}
   Formal, T., Piwowarski, B., and Clinchant, S. (2021).
   \textit{SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking}.
   In \textit{Proceedings of SIGIR 2021}, pp.~2288--2292.
 
-  \bibitem[\protect\citename{Thakur et al.}2021]{beir}
+  \bibitem[Thakur et~al.(2021)]{beir}
   Thakur, N., Reimers, N., R\"{u}ckl\'{e}, A., Srivastava, A.,
   and Gurevych, I. (2021).
   \textit{BEIR: A Heterogeneous Benchmark for Zero-Shot Evaluation of
     Information Retrieval Models}.
   In \textit{NeurIPS 2021 Datasets and Benchmarks Track}.
 
-  \bibitem[\protect\citename{Li et al.}2024]{li2024few}
+  \bibitem[Li et~al.(2024)]{li2024few}
   Li, C., Qin, M., Xiao, S., Chen, J., Luo, K., Shao, Y., Lian, D.,
   and Liu, Z. (2024).
   \textit{Making Text Embedders Few-Shot Learners}.
   arXiv:2409.15700.
 
-  \bibitem[\protect\citename{Wang et al.}2024]{e5}
+  \bibitem[Wang et~al.(2024)]{e5}
   Wang, L., Yang, N., Huang, X., Jiao, B., Yang, L., Jiang, D.,
   Majumder, R., and Wei, F. (2024).
   \textit{Text Embeddings by Weakly-Supervised Contrastive Pre-training}.
   arXiv:2212.03533.
 
-  \bibitem[\protect\citename{Qwen Team}2024]{qwen25}
+  \bibitem[Qwen Team(2024)]{qwen25}
   Qwen Team. (2024).
   \textit{Qwen2.5 Technical Report}.
   arXiv:2412.15115.
