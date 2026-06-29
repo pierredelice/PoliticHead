@@ -1,0 +1,444 @@
+{
+  "model": "Qwen2.5-7B",
+  "n_eval": 3206,
+  "n_top1_errors": 174,
+  "top1_error_rate": 0.0543,
+  "category_counts": {
+    "abstract_vs_specific": 55,
+    "low_overlap_semantic": 44,
+    "entity_substitution": 41,
+    "fine_grained_other": 17,
+    "numeric_temporal": 15,
+    "attribution_modality": 2
+  },
+  "category_proportions_of_errors": {
+    "abstract_vs_specific": 0.3161,
+    "low_overlap_semantic": 0.2529,
+    "entity_substitution": 0.2356,
+    "fine_grained_other": 0.0977,
+    "numeric_temporal": 0.0862,
+    "attribution_modality": 0.0115
+  },
+  "examples": [
+    {
+      "id": "41e6071dac8eeba6e85dd74479ed4004362bf15b48cb3fda4d30af4fd3430a29",
+      "category": "numeric_temporal",
+      "gold_best": "Montoro, del 'Hacienda somos todos' al 'Hacienda soy yo'",
+      "model_best": "Hacienda investigó en 2017 a políticos y periodistas señalados por Montoro",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "21f815406a759d3773668ba214b8b35282026f01f0b190624213490abd13c8eb",
+      "category": "abstract_vs_specific",
+      "gold_best": "El Gobierno cierra sin la patronal la subida del salario mínimo a 1.000 euros al mes este mismo año",
+      "model_best": "El Gobierno aprueba la subida del salario mínimo a 1.000 euros",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "6c0cd281c018ecd9cbaaa970f5e443d436cc0b178b84d679ad1fa89fbbadeb1b",
+      "category": "entity_substitution",
+      "gold_best": "Resumen de la jornada 19 del Mundial de Qatar 2022",
+      "model_best": "Resumen de la jornada 19 del Mundial de España 2022",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "f4c6375408d74a353d1d37214a64ec8df3ccbeabfa4a9f00737eed438a390ad4",
+      "category": "low_overlap_semantic",
+      "gold_best": "La gran ocasión para alcanzar un pacto de rentas",
+      "model_best": "El manoseado, inexistente y necesario pacto de rentas",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "214ee972152a135245768a22f57127de8065e558263585eac9b486a01e648e2b",
+      "category": "numeric_temporal",
+      "gold_best": "Los que ya fueron 'p'alante'",
+      "model_best": "Resultado elecciones generales España 2023 , en directo | Quién ha sido el ganador y posibles pactos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "ad4f3a7450c3028e07bf1c158c496183bfc2e0e0999f7407caa374d8ca3454f1",
+      "category": "abstract_vs_specific",
+      "gold_best": "Las cinco claves que explican por qué Trump pasó por encima de Biden en el debate",
+      "model_best": "Biden naufraga en una marejada de lapsus, titubeos y frases perdidas",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "ea4cea1a2374c4fe803849b1b20863267cce49ae8836a15a3e15d5a73226becb",
+      "category": "entity_substitution",
+      "gold_best": "Montero, una Thatcher de la izquierda",
+      "model_best": "Pablo Iglesias, una Thatcher de la izquierda",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "046130e80026e729d26f4afc9418583ee0cedaa94172a46cdd1a5357e7b2b190",
+      "category": "entity_substitution",
+      "gold_best": "La mayoría de los socios rechaza una solución sin Unidas Podemos para el ‘solo sí es sí’",
+      "model_best": "La mayoría de los socios rechaza una solución sin PSOE para el ‘solo sí es sí’",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "9b3c92d742bfa03432ac8e271c618fe4148499a782a03b1330fc1b52185077b8",
+      "category": "abstract_vs_specific",
+      "gold_best": "El plan de Feijóo lleva a Sánchez a chocar con la UE",
+      "model_best": "Con Feijóo, el PP se acerca a Sánchez",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "eea5f5dc755cb3e75bc0aecadbaa4029558b05c4e3649bc5c6a6037861651fd4",
+      "category": "abstract_vs_specific",
+      "gold_best": "Rubiales se resiste a dimitir y Vilda está en la cuerda floja",
+      "model_best": "Rubiales debe irse ya",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "95a4404aed710dd109ae7de486a6877ecbd18a3c6e6000a3b226d31daea8eec7",
+      "category": "abstract_vs_specific",
+      "gold_best": "Bancarrota moral",
+      "model_best": "Última hora y reacciones de la manifestación en Barcelona",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "37c79d684a810b17022e90a300337ca9a41197a532a5a4953ac16915b88f68e5",
+      "category": "low_overlap_semantic",
+      "gold_best": "Las claves del acuerdo entre Gobierno y agentes sociales",
+      "model_best": "El Gobierno y los agentes sociales avanzan otra prórroga de los ERTE",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "6a38b01d1fd9c65279d7f86a46471f4ab1261966195cda7fbd90047bba52a99b",
+      "category": "numeric_temporal",
+      "gold_best": "Los 'tories' marcan el 21 de julio como fecha para conocer los dos candidatos finalistas a suceder a Johnso...",
+      "model_best": "Los ‘tories’ nombrarán al sucesor de Boris Johnson el 5 de septiembre",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "39c8d8fe5f87002e4913a636caad9ee7046320241479447affac17684c68e421",
+      "category": "abstract_vs_specific",
+      "gold_best": "Irse",
+      "model_best": "De salir corriendo de Paiporta al abandono: un año de inacción del Gobierno de Sánchez tras la DANA",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "aabd891dc6b1de675d25f7db594ab2cb5dfbb94dcd8e4fc0f58366dbf549f67b",
+      "category": "low_overlap_semantic",
+      "gold_best": "La campaña presidencial ecuatoriana se tensa en la recta final",
+      "model_best": "Ecuador vota este domingo fracturado entre dos modelos de país",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "3278cbb4a105da225bf0a07dee59028dbcd11a13f0073ce906a6d278fe872677",
+      "category": "abstract_vs_specific",
+      "gold_best": "Capullos",
+      "model_best": "Jordi Sabaté: «Con esta ley ELA nadie más se verá obligado a morir por no poder pagar sus cuidados»",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "3f959a20ffe2086bedb32635b9d19a738e99b2c0bd5a4dfcacdc1cf60775e732",
+      "category": "low_overlap_semantic",
+      "gold_best": "El “efecto Moreno” atrae al doble de votantes",
+      "model_best": "Los sondeos dan una mayoría absoluta clara a Juanma Moreno",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "20386aaa785098c49483a34f3bd8fc22aebaefbd25d6a75e293a736dc11308e6",
+      "category": "abstract_vs_specific",
+      "gold_best": "Sabotajes, ciberataques y ultrarricos",
+      "model_best": "Comparecencia de Pedro Sánchez en el Congreso por el apagón en España y el gasto en defensa, en directo: de...",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "c99505f8d829854c36dbd349e2830e8641df04b250da14e002e290da996941a8",
+      "category": "entity_substitution",
+      "gold_best": "El poder de los 'data center': un estudio da cinco años a Aragón para adelantar a Barcelona como segunda re...",
+      "model_best": "El poder de los 'data center': un estudio da cinco años a Aragón para adelantar a Madrid como segunda re...",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "3d2e08e232c63e0604717756a47b03cc49d3b74c4468fc2d0c62d304090ba5f1",
+      "category": "entity_substitution",
+      "gold_best": "Vox consigue que el PP le dé el marchamo de “respetabilidad”",
+      "model_best": "Vox consigue que el violencia machista le dé el marchamo de “respetabilidad”",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "d6e308dbf29b7ab9f7652bd3f1ba54e67e7a1d423370d5d82fefb5771c557510",
+      "category": "low_overlap_semantic",
+      "gold_best": "Momento Petro",
+      "model_best": "Petro, ahora o nunca",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "d72b22d4d38645d83cc82d3d788dee673cd2139619430c49ffafde8387dce82f",
+      "category": "low_overlap_semantic",
+      "gold_best": "Lo que se juega el PP",
+      "model_best": "El poso del PP",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "05c1ec33d89a50ed734cc4bf7b15b261d2a0a8a33f21713e8e3ae0a57beac35c",
+      "category": "abstract_vs_specific",
+      "gold_best": "Presupuestos: Todo es susceptible de empeorar",
+      "model_best": "Presupuestos válidos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "3bb03f7607f4c122c2de2d07fc1bdd2f92e29fbd7e3636a65014e30b3b0b06c7",
+      "category": "low_overlap_semantic",
+      "gold_best": "José María Carrascal: Tragedia de equivocaciones",
+      "model_best": "El PP arrasa en Andalucía con una victoria histórica",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "bc782995a12e881a02e6cbec7d5b5fe0d014698f41b8c77ce77362befadccb05",
+      "category": "low_overlap_semantic",
+      "gold_best": "Cinéfila",
+      "model_best": "Cierta euforia postiza",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "26addb7444bea6c0c118a030785fe93a8a32e1959966600f24e6e9032c09f36e",
+      "category": "fine_grained_other",
+      "gold_best": "Poética del toque de queda: Diamela Eltit por Diamela Eltit",
+      "model_best": "Poética del toque de queda: dictadura por Diamela Eltit",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "d5b0c6df0c4f1097fdadb1b82b300299ea60c5f971b60f3ff1671cc62d5719d1",
+      "category": "abstract_vs_specific",
+      "gold_best": "¿Democracia?",
+      "model_best": "¿Y si fuera la democracia?",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "3558249a51d7cef8b9eec5e07a8762166fa3bf4c05e73bcbbfdc70138f6a6ea5",
+      "category": "fine_grained_other",
+      "gold_best": "Un Madrid sobrenatural",
+      "model_best": "Un Karim Benzema sobrenatural",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "8f1b368335f874583a72d54ef5c88a0061760f93b9a06faec23ce3af1a3ce364",
+      "category": "entity_substitution",
+      "gold_best": "El Partido Popular Europeo sitúa como referentes a Feijóo, Mazón y Catalá al escoger Valencia para su próxi...",
+      "model_best": "El PP sitúa como referentes a Feijóo, Mazón y Catalá al escoger Valencia para su próxi...",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "d9ee3f72f955467219485ff3ef1424638f845b07f374ea2a48047d489146c28e",
+      "category": "numeric_temporal",
+      "gold_best": "Aprobar",
+      "model_best": "Resultado elecciones generales España 2023 , en directo | Quién ha sido el ganador y posibles pactos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "cfdd6dc8a8df00a1afd24177a1e3f149b28bc31a605b149a1dd879fbe56d63da",
+      "category": "low_overlap_semantic",
+      "gold_best": "Esperpentos Sánchez",
+      "model_best": "Esperando a Sánchez",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "91cfac3296b9569ae296a1a99d69965f769d22a96af1666b7ff8789b3821c320",
+      "category": "entity_substitution",
+      "gold_best": "Reunión con Cataluña, solo si hay visos de algún acuerdo",
+      "model_best": "Reunión con Bruselas, solo si hay visos de algún acuerdo",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "be183810a2f69f76f8a60b62e17cfc1bc671292a4fd7365c25350c22c2108589",
+      "category": "low_overlap_semantic",
+      "gold_best": "La Fundación Franco, ante el primer paso en busca de su disolución: “Nos defenderemos en los tribunales”",
+      "model_best": "La Fundación Franco se acoge a la libertad de expresión y opinión para su continuidad",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "fe10c8e372f77eef2a1d83274853d479f98365f80b0116b871412f327e90aab4",
+      "category": "abstract_vs_specific",
+      "gold_best": "Ventajismo en precampaña",
+      "model_best": "Ayuso impide al ministro Bolaños acceder a la tribuna del desfile del Dos de Mayo y cede a Feijóo un lugar de honor",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "e1dbdace39cccd7c726e725671b14895d1a09370ca2021addea42a69304398c9",
+      "category": "low_overlap_semantic",
+      "gold_best": "Feijóo, el gran pacificador",
+      "model_best": "Feijóo, el capitán de un nuevo rumbo",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "edb6afc41595f8d2db993a764c6dc4e08e1ecef0cfdaf70a229479227ae64c89",
+      "category": "numeric_temporal",
+      "gold_best": "Más de 60 leyes «mueren» por los roces de los socios",
+      "model_best": "El Congreso da luz verde a la ley de Vivienda sin la mitad de los socios",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "e61ab141a9437c0cd1b5ba909ee3c295e178ed959596c196ede1c1834bbcb44a",
+      "category": "numeric_temporal",
+      "gold_best": "Señorías, cálmense",
+      "model_best": "Resultado elecciones generales España 2023 , en directo | Quién ha sido el ganador y posibles pactos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "de799b7a18dab81bf9a3ba81ef1b7433954b46723506109e15a581ee6127c4b1",
+      "category": "entity_substitution",
+      "gold_best": "Hasta aquí hemos llegado: las graves acusaciones de Maroto provocan una crisis sin precedentes en Madrid",
+      "model_best": "Hasta aquí hemos llegado: las graves acusaciones de Isabel Díaz Ayuso provocan una crisis sin precedentes en Madrid",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "e6cc4129718b857c16ba88f393c80d71f8291cb1840d911170c1e87cb386a862",
+      "category": "abstract_vs_specific",
+      "gold_best": "En la lucha final",
+      "model_best": "La alta abstención marca un nuevo escenario político en Cuba",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "d89d2af498fb1597ecfe9f404dd2572df84bd07c0c5dedc4618dfcd9ef64970f",
+      "category": "low_overlap_semantic",
+      "gold_best": "La incertidumbre económica",
+      "model_best": "Presupuestos: Todo es susceptible de empeorar",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "7d10b26433315752737854a7e81c32bd7bdb969ba2982a2fc3d23aa588c9b11f",
+      "category": "abstract_vs_specific",
+      "gold_best": "Salvini juega al póker con Draghi",
+      "model_best": "Draghi abre su campaña para presidir la República de Italia",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "24372c37806cd526c88bcb88655acc1ede0301698b5c1b8f39c78e50f9e1fabf",
+      "category": "numeric_temporal",
+      "gold_best": "Mundial de Qatar: en vídeo | Día 25",
+      "model_best": "Mundial de Qatar: en vídeo | Día 26",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "87115c7e77e1d28061ed1d401b1992cb04f39502b6e528a2a21f77bf4e9187f2",
+      "category": "fine_grained_other",
+      "gold_best": "Algo ha cambiado",
+      "model_best": "Algo ha cambiado, ¿verdad?",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "f4576a3aedd851fed75af7d34eeb179a5e269cb4d31551290982038de4ac9599",
+      "category": "low_overlap_semantic",
+      "gold_best": "Rudy Giuliani, cerco al ministro de las sombras",
+      "model_best": "La decadencia de Rudy Giuliani, en tres actos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "de11bd99c06a80c2e2b6ba7f6f5729aaf4a33860ee43f7d7a561e6b5691bef46",
+      "category": "abstract_vs_specific",
+      "gold_best": "El Gobierno aprueba la misma senda de déficit que tumbó Junts sin dar mayor margen a las comunidades autónomas",
+      "model_best": "El Gobierno aprueba por segunda vez la senda de déficit con los mismos objetivos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "673a5e804c4ab3957f1a5f0add7e31cf444dfd5f7d6faaafc2710ab8105774ef",
+      "category": "fine_grained_other",
+      "gold_best": "El Gobierno de la gente",
+      "model_best": "«El Gobierno de la gente» contra la gente",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "8a500b1f40efa18021918a939cbb1c0477b7a53c288ded030c15c792bcc2fb31",
+      "category": "low_overlap_semantic",
+      "gold_best": "La pataleta (y con razón)",
+      "model_best": "La patria en el bolsillo",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "58ad8fd2bb37476a4b3e39d79dc6dbba90adca9fecf907ab76e77d8b39af3247",
+      "category": "low_overlap_semantic",
+      "gold_best": "Nuestro trumpismo tiene una cita para ti",
+      "model_best": "Irresponsable acto de trumpismo sanchista",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "6b4b624839a8fb9d4514b7d5c3c3b7f8d72df34c42a4d0a953f1ad9078377a66",
+      "category": "entity_substitution",
+      "gold_best": "Resultado de las elecciones en Texas: Trump gana con el 56% de los votos",
+      "model_best": "Resultado de las elecciones en Texas: Donald Trump gana con el 56% de los votos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "c78b3182c4d5262bd7d3f4f954d408a3626b9fb238ae246e81d1ceb3bed62b0a",
+      "category": "entity_substitution",
+      "gold_best": "El Madrid se afianza en el segundo puesto de la Liga al tumbar al Atlético",
+      "model_best": "El Real Madrid se afianza en el segundo puesto de la Liga al tumbar al Atlético",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "f211e19deb0d4a81cd2554d4562d6e6fd4471345fc229bb3bbb43a477f9f2a30",
+      "category": "fine_grained_other",
+      "gold_best": "Ignacio Marco-Gardoqui: En resumen",
+      "model_best": "Ignacio Marco-Gardoqui: Empezamos bien",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "33a354f506566d947828bae06e9a39469148a7f7a6593b72faedabe77e3dc1e9",
+      "category": "low_overlap_semantic",
+      "gold_best": "San Telmo, Sol y Raxoi vigilan con lupa el resultado de Castilla y León",
+      "model_best": "El CIS se desmarca y deja en los partidos locales el futuro de Castilla y León",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "c6edfceb34118027dfbded04359ccb791b16d40130af100409480772622d6905",
+      "category": "fine_grained_other",
+      "gold_best": "Las elecciones de Castilla y León, en imágenes",
+      "model_best": "Las elecciones de Alfonso Fernández Mañueco, en imágenes",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "6485831e89f9123e16c41e2d9f61614d2cc5c00558af446b754de0c104a60cc6",
+      "category": "abstract_vs_specific",
+      "gold_best": "Capuletos y montescos",
+      "model_best": "Pedro Sánchez: Dolors Montserrat, sobre Delgado: Sánchez no la destituye porque es su escudo humano",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "36bd6fb73914ced558a7ee9d29f04121c9e7b6acd0dbb888c91b689e4fbabc98",
+      "category": "abstract_vs_specific",
+      "gold_best": "Rubiales: “Cuando yo era jugador nos dábamos picos en la boca”",
+      "model_best": "Los Rubiales que no se ven",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "94f280b38331b07e50d40c611e88ee9addb12eb3d6383de24b479cf368e083c4",
+      "category": "abstract_vs_specific",
+      "gold_best": "Quién te ha visto…",
+      "model_best": "Última hora y reacciones de la manifestación en Barcelona",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "ceed87494475d523d1413bd21e81b9dd618ccb2c19028b6ab26dc64c76d1e172",
+      "category": "abstract_vs_specific",
+      "gold_best": "Trump se da un baño de masas en Florida mientras debaten sus rivales: Quién vote demócrata es tonto&quot",
+      "model_best": "Trump se da un baño de masas en Florida: “¡Te queremos a ti!”",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "071e7725b52fdf468ceae2c32632250e391f1ff07fac90f3fcabdb38105372b7",
+      "category": "entity_substitution",
+      "gold_best": "La tensión se desborda en Ferraz y acaba con cargas y varios heridos",
+      "model_best": "La PSOE se desborda en Ferraz y acaba con cargas y varios heridos",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "81839e68248cf67585b2aac8a2bb659837a50bd87bdc974180909852a6268ce4",
+      "category": "entity_substitution",
+      "gold_best": "Junts rompe con ERC y Aragonès apuesta por gobernar en solitario",
+      "model_best": "Junts rompe con PSOE y Aragonès apuesta por gobernar en solitario",
+      "pa_ndcg": 0.0
+    },
+    {
+      "id": "b52e986f69dcaf50a2bb5c712221f5d8553d372dcc037f7d2adc7f9ee765a647",
+      "category": "numeric_temporal",
+      "gold_best": "Jornada 3 de la Liga | Resultados de los partidos y resumen",
+      "model_best": "Jornada 4 de la Liga | Resultados de los partidos y resumen",
+      "pa_ndcg": 0.0
+    }
+  ]
+}
