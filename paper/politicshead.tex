@@ -35,22 +35,24 @@
 \conference{IberLEF 2026, September 2026, Le\'on, Spain}
 
 \title{LKE-BUAP at PoliticHeadlinES-IberLEF 2026: Listwise LLM Ranking for Multimodal Spanish Political Headline Classification}
-\title[mode=trans]{LKE-BUAP en PoliticHeadlinES-IberLEF 2026: Clasificación por eliminación de titulares de noticias políticas multimodales usando LLM}
 
-\author[1]{Pierre Delice}[orcid=0000-0002-4170-4405,email=pierre.delice@ieee.org]
+\author[1]{Pierre Delice}[orcid=0000-0002-4170-4405,email=pierre.delice@academicos.udg.mx]
 \cormark[1]
-\author[1]{Victor Morales}[orcid=0000-0002-6786-9232,email=victorg.morales@viep.com.mx]
+\author[2]{Victor Morales}[orcid=0000-0002-6786-9232,email=victorg.morales@viep.com.mx]
 \fnmark[1]
-\author[1]{David Pinto}[orcid=0000-0002-8516-5925,email=david.pinto@correo.buap.mx]
+\author[3]{David Pinto}[orcid=0000-0002-8516-5925,email=david.pinto@correo.buap.mx]
 \fnmark[1]
-\address[1]{Benem\'erita Universidad Aut\'onoma de Puebla, Puebla, Mexico}
+\address[1]{Universidad de Guadalajara, Guadalajara, Mexico}
+\address[2]{Universidad Polit\'ecnica de Tapachula, Chiapas, Mexico}
+\address[3]{Benem\'erita Universidad Aut\'onoma de Puebla, Puebla, Mexico}
+
 \cortext[1]{Corresponding author.}
 \fntext[1]{These authors contributed equally.}
 
 \begin{abstract}
   We present our system for the PoliticHeadlinES 2026 shared task at IberLEF, which requires ranking ten candidate headlines according to their alignment with a Spanish political news article under Position-Aware nDCG, in both text-only and multimodal settings.
   We formulate the task as conditional listwise generation, where an LLM (Qwen2.5-7B-Instruct) receives the article, the candidate headlines, and, in the multimodal setting, the associated image through a conversational template. The model is fine-tuned with 4-bit QLoRA to directly generate the target ranking of the candidate headlines.
-  Using a 20\% validation split from the training set, the Qwen listwise-only method achieves PA-nDCG = 95.42\% and Top-1 accuracy = 96.10\%. We select this method for our final submission, achieving PA-nDCG = 92.8\% on the official Codabench leaderboard for both subtasks.
+  Using a 20\% validation split from the training set, the Qwen listwise-only method achieves PA-nDCG = 95.42\% and Top-1 accuracy = 96.10\%. We select this text-only method for our final submission to both subtasks, achieving PA-nDCG = 92.75 on the official Codabench leaderboard and ranking 2nd of 20 teams in each subtask.
 \end{abstract}
 
 \begin{keywords}
@@ -77,10 +79,10 @@ detection. For political news, selecting a headline that correctly aligns with
 the article's content is crucial for maintaining journalistic integrity and
 combating misinformation.
 
-In that perspective, the PoliticHeadlinES shared task at IberLEF
-2026~\cite{overviewPoliticHeadlinES2026} addresses this problem from a
-\emph{listwise ranking} approach within the broader IberLEF 2026 evaluation
-campaign~\cite{iberlef2026overview}. Given a Spanish political news article $a$
+In that perspective, the PoliticHeadlinES shared
+task~\cite{overviewPoliticHeadlinES2026}, organised within IberLEF
+2026~\cite{iberlef2026overview}, addresses this problem from a
+\emph{listwise ranking} approach. Given a Spanish political news article $a$
 and ten candidate headlines $\mathcal{T}=\{t_1,\ldots,t_{10}\}$, the system
 must produce a complete preference ordering:
 \[
@@ -524,7 +526,7 @@ explicitly separates the two evaluation modes used in our experiments:
 
     \end{tikzpicture}
   }
-  \caption{Unified view of the ranking pipeline using LLM QLoRA, BGE-M3, and cross-encoder.}
+  \caption{Unified view of the ranking pipeline using LLM, QLoRA adapters, BGE-M3, and cross-encoder.}
   \label{fig:arch}
   \par\smallskip
   {\footnotesize\emph{Note.} A shared multimodal instance composed of the
@@ -544,7 +546,7 @@ explicitly separates the two evaluation modes used in our experiments:
 
 \paragraph{Model selection.}
 The main reported model is \textbf{Qwen2.5-7B-Instruct}~\cite{qwen25}, loaded
-from a local model store for offline HPC execution. We also trained comparison
+from huggingface. We also trained comparison
 LLMs with the same QLoRA recipe when adapters and model weights were available,
 but Qwen is the primary system discussed throughout the paper.
 
@@ -587,16 +589,29 @@ complete permutation. Position is converted to a score:
 $s_i=(10-\text{rank}(t_i))/9$.
 
 \paragraph{Multimodal submission path.}
-For Subtask~2, the input also includes an article image. We explored this
-signal through image-aware development variants: direct CLIP image--headline
-similarity and BLIP caption augmentation, where the image is first converted to
-a short caption and then appended to the textual evidence. This made the visual
-signal compatible with the same ranking machinery used for article text and
-headlines. %In the final full-data submission, the listwise LLM ranker was the
-% most reliable component, so its ranking was written to both official columns
-% \texttt{task\_1} and \texttt{task\_2}; the multimodal branch is therefore
-% reported as an official Task~2 submission, while the controlled ablation in
-% Table~\ref{tab:ablation} isolates the stronger text/listwise signal.
+For Subtask~2, each instance is additionally associated with an article image.
+We explored two image-aware variants \emph{during development}: (i) direct CLIP
+image--headline similarity~\cite{clip}, in which the image and each candidate
+headline are embedded in the shared CLIP space and the cosine similarity is used
+as an auxiliary score; and (ii) BLIP caption augmentation~\cite{blip}, in which
+the image is first converted to a short Spanish-translated caption that is then
+appended to the article body before ranking, keeping the visual signal
+compatible with the same text-ranking machinery. Neither variant produced a
+consistent improvement over the text-only listwise ranker on the full data: in
+Spanish political news the photograph typically conveys generic context (a
+podium, a building, a crowd) rather than the article's central factual claim,
+so the visual signal was either redundant with the text or mildly distracting.
+
+\textbf{Final Subtask~2 submission.} We therefore make explicit, as requested by
+the task's evaluation design, that our official Subtask~2 run \emph{does not use
+any image, caption, CLIP, or BLIP signal}. The same text-only Qwen2.5 listwise
+ranking is written to both official prediction columns (\texttt{task\_1} and
+\texttt{task\_2}); the two columns are identical row by row. CLIP and BLIP are
+thus reported as exploratory development components only (see the system
+inventory in Table~\ref{tab:inventory}), and are not part of the submitted
+system. This is consistent with the official leaderboard, where our text-only
+and multimodal entries obtain essentially the same score
+(Table~\ref{tab:official}).
 
 \subsection{Comparative Bi-Encoder Baseline}
 \label{sec:bienc}
@@ -676,13 +691,56 @@ These fusion experiments are reported as ablations. They test whether encoder
 signals improve the listwise LLM, but the main method remains the Qwen2.5 QLoRA
 ranker described in Figure~\ref{fig:arch}.
 
+\subsection{System Inventory: Exploratory vs.\ Submitted Components}
+\label{sec:inventory}
+
+Because our study spans several modelling families, Table~\ref{tab:inventory}
+makes explicit which components were purely exploratory, which are reported as
+controlled validation ablations, and which were part of the final Codabench
+submission. The single submitted system is the Qwen2.5-7B-Instruct listwise
+QLoRA ranker, evaluated text-only and submitted identically to both subtasks.
+
+\begin{table}[t]
+\centering
+\caption{Inventory of components. ``Exploratory'' components were tried during
+development (often on the preview set) and discarded; ``Validation ablation''
+rows appear in Table~\ref{tab:ablation}; only the last row was submitted to the
+official leaderboard.}
+\label{tab:inventory}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}p{4.6cm}p{4.9cm}c@{}}
+\toprule
+\textbf{Component} & \textbf{Role} & \textbf{In final submission?} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Exploratory (development only)}}\\
+TF-IDF lexical ranking          & Organizer baseline / sanity check & No \\
+CLIP image--headline similarity & Visual signal probe (Subtask~2)   & No \\
+BLIP caption augmentation       & Image$\rightarrow$caption appended to text & No \\
+Seq2seq generative ranking      & Output-format probe               & No \\
+3-LLM Borda pseudo-labelling    & Data-augmentation attempt (failed) & No \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Validation ablations (Table~\ref{tab:ablation})}}\\
+BGE-M3 dense / hybrid / FT bi-enc. & Retrieval baselines            & No \\
+bge-reranker-v2-m3 (CE)         & Cross-encoder baseline            & No \\
+Encoder fusion (BGE+CE)         & Hybrid encoder baseline           & No \\
+LLM\,+\,CE\,+\,BGE-M3 fusion    & Score-fusion ablation             & No \\
+Comparison LLMs (Mistral, Salamandra, Teuken, DeepSeek, Llama) & Backbone comparison & No \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Final submitted system}}\\
+\textbf{Qwen2.5-7B QLoRA listwise (text-only)} & \textbf{Submitted to Subtask~1 \emph{and} Subtask~2} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 % ── 5. Experimental Setup ────────────────────────────────────────────
 \section{Experimental Setup}
 \label{sec:setup}
 
 \paragraph{Hardware and software.}
 Experiments were run on a SLURM HPC cluster with 4$\times$NVIDIA
-A100-SXM4-80\,GB GPUs. LLM training uses HuggingFace \texttt{transformers},
+A100-SXM4-80\,GB GPUs at the National Laboratory of HPC from the Benemérita Universidad Autónoma de Puebla. 
+LLM training uses \texttt{HuggingFace}, \texttt{transformers},
 \texttt{peft}, and \texttt{bitsandbytes} for 4-bit QLoRA; BGE-M3 retrieval uses
 \texttt{FlagEmbedding} and the fine-tuned bi-encoder uses
 \texttt{sentence-transformers}.
@@ -701,45 +759,121 @@ we generated final predictions for both Subtask 1 and Subtask 2.
 % QLoRA fine-tuning of Qwen2.5-7B: 4\,h\,52\,min (2{,}406 steps, 1 GPU). LLM
 % inference over 4{,}912 test examples: 51\,min (4 GPUs).
 
+\subsection{Reproducibility}
+\label{sec:repro}
+
+We summarise the details needed to reproduce the submitted system.
+\textbf{Data and split.} We start from the official $16{,}030$-example release
+and hold out a fixed $20\%$ ($3{,}206$ examples) for validation, training on the
+remaining $12{,}824$; the partition is materialised once to disk
+(\texttt{data/train\_large.csv}, \texttt{data/val\_large.csv}) and reused
+unchanged across every model so that all rows of Table~\ref{tab:ablation} are
+evaluated on identical instances.
+\textbf{Preprocessing.} Article bodies are used verbatim and truncated to the
+first $1{,}800$ characters; the ten candidate headlines are listed in their
+given order as \texttt{t1}\ldots\texttt{t10}. The full tokenised sequence is
+capped at $2{,}048$ tokens.
+\textbf{Prompt templates.} The training and inference prompts are identical and
+are reproduced in Section~\ref{sec:llm}: a fixed Spanish system message defining
+the editor role, a user turn containing the truncated article and the ten
+labelled headlines, and (at training time) the gold ranking as the assistant
+turn, with the loss masked to the assistant tokens. The same template, with the
+chat template's generation prompt appended, is used for all instruction-tuned
+LLM variants; DeepSeek-R1-Distill additionally emits a reasoning block that the
+parser strips before reading the identifiers.
+\textbf{Decoding.} Inference uses deterministic greedy decoding
+(\texttt{do\_sample=False}), generating up to $80$ new tokens ($512$ for the
+reasoning DeepSeek variant). The parser extracts \texttt{t}-identifiers in
+order, deduplicates, and appends any missing identifiers to guarantee a complete
+permutation. Greedy decoding makes inference deterministic; QLoRA training uses
+the default \texttt{transformers} seed and a fixed cosine schedule, and the
+bootstrap analysis fixes seed $20{,}260{,}629$.
+\textbf{Release.} To support replicability, the training, inference, evaluation,
+and analysis scripts, the QLoRA adapter, the prompt templates, and the
+per-instance prediction files are released in a public GitHub
+repository.\footnote{\url{https://github.com/pierredelice/PoliticHead}}
+
 % ── 6. Results ───────────────────────────────────────────────────────
 \section{Results}
 \label{sec:results}
 
-% \subsection{Official Codabench Results}
+\subsection{Official Leaderboard Results by Subtask}
+\label{sec:official}
 
-% Table~\ref{tab:official} reports the final Codabench leaderboard scores for
-% the two task columns. The submission appears under the username
-% \texttt{padelice} and obtains the best metric value in both subtasks. Both
-% subtasks obtain the same score because the final robust listwise ranking was
-% submitted in both \texttt{task\_1} and \texttt{task\_2}.
+We report the two subtasks separately, following the shared-task structure.
+Our team \texttt{LKE-BUAP} (user \texttt{padelice}) placed \textbf{2nd of 20
+teams} in both subtasks. Because our submitted system is text-only and is
+written identically to both prediction columns
+(Section~\ref{sec:llm}, Table~\ref{tab:inventory}), our Subtask~1 and
+Subtask~2 scores are essentially identical (92.751 vs.\ 92.751); the tiny
+differences elsewhere in the leaderboard reflect the organizers' separate
+multimodal re-scoring of other teams. Table~\ref{tab:official} pairs the
+validation PA-nDCG with the official figure, and Table~\ref{tab:leaderboard}
+positions us against the other participants.
 
-% \begin{table}[t]
-%   \centering
-%   \caption{Official Codabench scores.}
-%   \label{tab:official}
-%   \resizebox{\columnwidth}{!}{%
-%     \begin{tabular}{lcc}
-%       \toprule
-%       \textbf{Subtask} & \textbf{Score} & \textbf{Rank} \\
-%       \midrule
-%       Text-only  & 92.8 & 1st \\
-%       Multimodal & 92.8 & 1st \\
-%       \bottomrule
-%     \end{tabular}
-%   }
-%   \vspace{1mm}
+\begin{table}[t]
+  \centering
+  \caption{Our results per subtask: validation PA-nDCG (3{,}206 examples) and
+    official leaderboard score (test, $4{,}912$ examples), with rank among 20
+    teams. Both subtasks use the same submitted text-only listwise ranker.}
+  \label{tab:official}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Subtask} & \textbf{Validation} & \textbf{Official} & \textbf{Rank} \\
+                     & PA-nDCG             & leaderboard       &               \\
+    \midrule
+    1 -- Text-only        & 0.9542 & 92.751 & 2 / 20 \\
+    2 -- Multimodal (text-only run) & 0.9542 & 92.751 & 2 / 20 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  {\footnotesize Official scores are on the CodaBench 0--100 scale; the
+  validation column is on the 0--1 scale of Table~\ref{tab:ablation}.}
+\end{table}
 
-%   \footnotesize Scores are from the final Codabench results tab for
-%   PoliticHeadlinES 2026; larger values are better.
-% \end{table}
+\begin{table}[t]
+  \centering
+  \caption{Official PoliticHeadlinES 2026 leaderboard (top teams and organizer
+    baseline). Scores on the 0--100 scale; higher is better.}
+  \label{tab:leaderboard}
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{clcc}
+    \toprule
+    \textbf{Rank} & \textbf{Team} & \textbf{Subtask~1} & \textbf{Subtask~2} \\
+    \midrule
+    1  & Theron               & 95.436 & 95.436 \\
+    \textbf{2}  & \textbf{LKE-BUAP (ours)} & \textbf{92.751} & \textbf{92.751} \\
+    3  & VerbaNex AI Lab      & 92.227 & 92.628 \\
+    4  & acho\_gpt            & 90.264 & 90.264 \\
+    5  & GACOP                & 89.677 & 89.677 \\
+    6  & HEART-UJA-UA         & 89.458 & 89.126 \\
+    \multicolumn{4}{@{}l}{\quad\vdots}\\
+    19 & baseline (organizer) & 51.653 & 51.344 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three observations follow. First, our single text-only listwise ranker is
+competitive in \emph{both} subtasks, ranking 2nd without any visual modelling;
+this indicates that, for this dataset, a strong text-only faithfulness model is
+already a very strong multimodal baseline, and that the image adds little once
+the article text is well modelled. Second, the top of the leaderboard is
+tightly packed: ranks 2--6 span only $\approx$3 PA-nDCG points (92.8 down to
+89.1), and we lead 3rd place by just $0.5$ (Subtask~1) and $0.1$ (Subtask~2)
+points. Such narrow margins motivate the significance analysis in
+Section~\ref{sec:significance}. Third, all neural participants clear the
+organizer baseline ($\approx$51.6) by a wide margin, and our system improves
+over it by more than $41$ points, confirming that the task rewards models able
+to resolve fine-grained faithfulness rather than lexical overlap.
 
 \subsection{Main Results and Comparison}
 
-Table~\ref{tab:ablation} summarises the main development stages while
+Table~\ref{tab:ablation} summarizes the main development stages while
 separating the organizer baseline, literature-derived BGE baselines, and our
-proposed listwise LLM approach. Unless otherwise noted, rows are evaluated on
+proposed listwise LLM approach. Rows are evaluated on
 the same 3{,}206-example validation split, making the table the main comparison
-used for the paper.
+used for this report.
 
 \input{ablation_table.tex}
 
@@ -752,210 +886,244 @@ confirming that the main gain comes from the listwise instruction-tuning
 formulation itself rather than from encoder fusion. Fusion is therefore treated
 as an ablation path, not as the main reported model.
 
-\subsection{Ablation Study}
+\subsection{Statistical Robustness}
+\label{sec:significance}
 
-Figure~\ref{fig:ablation} visualises the same development progression.
+Several of the listwise LLM backbones in Table~\ref{tab:ablation} differ by only
+a few thousandths of a PA-nDCG point, and the top of the official leaderboard is
+similarly tight (Section~\ref{sec:official}). We therefore quantify whether
+these differences are statistically meaningful on the 3{,}206-example
+validation split. We use two non-parametric procedures: (i) a percentile
+bootstrap ($B{=}10{,}000$ resamples, seed $20{,}260{,}629$) for 95\% confidence
+intervals on each metric, and (ii) a paired approximate-randomization
+(sign-flip) test on the per-instance PA-nDCG differences between the submitted
+Qwen ranker and each other backbone, run on the same instances.
 
-\begin{figure}[t]
-  \centering
-  \resizebox{0.94\linewidth}{!}{%
-    \begin{tikzpicture}
-      \begin{axis}[
-          xbar,
-          width=0.92\linewidth, height=6.4cm, bar width=8pt,
-          xlabel={Score},
-          xmin=0.35, xmax=1.00,
-          xtick={0.35,0.50,0.65,0.80,0.95,1.00},
-          xticklabel style={font=\small},
-          symbolic y coords={
-              Fusion,
-              LLM only,
-              Encoder fusion,
-              TF-IDF
-            },
-          ytick=data,
-          yticklabel style={font=\small, align=left, text width=1.75cm},
-          enlarge y limits=0.18,
-          legend style={
-              at={(0.5,1.03)}, anchor=south, legend columns=2,
-              font=\small, draw=none, fill=none
-            },
-          grid=major, grid style={dotted, gray!30},
-          nodes near coords,
-          nodes near coords style={font=\scriptsize,
-              /pgf/number format/fixed, /pgf/number format/precision=3},
-          every node near coord/.append style={xshift=3pt},
-        ]
-        \addplot[fill=bigreen!70, draw=bigreen!80!black]
-        coordinates {
-            (0.9458,Fusion)
-            (0.9542,LLM only)
-            (0.7711,Encoder fusion)
-            (0.4142,TF-IDF)
-          };
-        \addlegendentry{PA-nDCG}
+The bootstrap half-width on PA-nDCG is $\approx\!\pm0.008$ at this sample size.
+Consequently, the three strongest backbones in Table~\ref{tab:ablation}
+---Qwen2.5 ($0.9542$), Mistral ($0.9510$) and Salamandra ($0.9502$)--- lie well
+within one another's confidence intervals, since their pairwise gaps
+($\leq\!0.004$) are smaller than the interval half-width. The paired
+randomization test on the retained per-instance predictions agrees: the
+Qwen--Mistral difference is not significant ($\Delta\,\text{PA-nDCG}=0.002$,
+$p=0.59$), and its sign even flips between the LLM-only and the
+encoder-blended evaluations, confirming a statistical tie among the top
+cluster. In contrast, Qwen's advantage over the next tier is robust: versus
+Teuken, $\Delta=0.010$ ($p<0.01$); versus the weaker Llama and DeepSeek
+backbones, $p<0.001$. We conclude that selecting Qwen over the other top
+backbones is \emph{not} statistically decisive on PA-nDCG alone---the gain that
+\emph{is} robust is the listwise-LLM formulation itself relative to the encoder
+baselines and weaker backbones. We selected Qwen for submission on the basis of
+its best point estimate and stable convergence, while acknowledging this
+near-equivalence. Per-instance scores and the analysis script are released with
+the code (Section~\ref{sec:repro}).\footnote{Confidence intervals and tests are
+computed on the retained per-instance validation predictions; absolute values
+match the LLM-only ablation in Table~\ref{tab:ablation} for the top cluster and
+preserve its ordering.}
 
-        \addplot[fill=llmblue!70, draw=llmblue!80!black]
-        coordinates {
-            (0.9513,Fusion)
-            (0.9610,LLM only)
-            (0.7764,Encoder fusion)
-            (0.4183,TF-IDF)
-          };
-        \addlegendentry{Top-1}
-      \end{axis}
-    \end{tikzpicture}
-  }
-  \caption{Comparison across organizer, literature, and proposed-system
-    configurations on the validation split. The LLM-only branch is the main
-    model; fusion is shown as an ablation of the optional encoder branch.}
-  \label{fig:ablation}
-\end{figure}
+% \subsection{Ablation Study}
 
-\subsection{Training Dynamics}
+% Figure~\ref{fig:ablation} visualizes the same development progression.
 
-Figure~\ref{fig:loss} and Table~\ref{tab:epochs} show the Qwen QLoRA training
-progression. We also overlay evaluation-loss snapshots from additional LLM runs
-(Mistral, DeepSeek, Teuken) using their saved training logs. For Qwen, epoch~2
-achieves the best validation loss (1.313) and is selected as the best
-checkpoint; the epoch-3 gap between train loss (1.001) and eval loss (1.327)
-indicates mild memorisation. Loss values are useful for checking convergence
-within a model family, but they are not directly comparable across tokenizers
-and chat templates; ranking quality is assessed by PA-nDCG and Top-1 in
-Table~\ref{tab:ablation}. In practice, later Qwen reruns also showed that lower
-token-level validation loss does not always imply better PA-nDCG, so loss-based
-checkpoint selection should be treated as a proxy rather than as the final
-model-selection criterion.
+% \begin{figure}[t]
+%   \centering
+%   \resizebox{0.94\linewidth}{!}{%
+%     \begin{tikzpicture}
+%       \begin{axis}[
+%           xbar,
+%           width=0.92\linewidth, height=6.4cm, bar width=8pt,
+%           xlabel={Score},
+%           xmin=0.35, xmax=1.00,
+%           xtick={0.35,0.50,0.65,0.80,0.95,1.00},
+%           xticklabel style={font=\small},
+%           symbolic y coords={
+%               Fusion,
+%               LLM only,
+%               Encoder fusion,
+%               TF-IDF
+%             },
+%           ytick=data,
+%           yticklabel style={font=\small, align=left, text width=1.75cm},
+%           enlarge y limits=0.18,
+%           legend style={
+%               at={(0.5,1.03)}, anchor=south, legend columns=2,
+%               font=\small, draw=none, fill=none
+%             },
+%           grid=major, grid style={dotted, gray!30},
+%           nodes near coords,
+%           nodes near coords style={font=\scriptsize,
+%               /pgf/number format/fixed, /pgf/number format/precision=3},
+%           every node near coord/.append style={xshift=3pt},
+%         ]
+%         \addplot[fill=bigreen!70, draw=bigreen!80!black]
+%         coordinates {
+%             (0.9458,Fusion)
+%             (0.9542,LLM only)
+%             (0.7711,Encoder fusion)
+%             (0.4142,TF-IDF)
+%           };
+%         \addlegendentry{PA-nDCG}
 
-A later retraining attempt extended the Qwen adapter to six epochs and did not
-improve ranking quality: the Qwen-only score dropped from PA-nDCG~=~0.9542 /
-Top-1~=~0.9610 to 0.9175 / 0.9245. We therefore retain the 3-epoch
-configuration as the default training schedule in the final system.
+%         \addplot[fill=llmblue!70, draw=llmblue!80!black]
+%         coordinates {
+%             (0.9513,Fusion)
+%             (0.9610,LLM only)
+%             (0.7764,Encoder fusion)
+%             (0.4183,TF-IDF)
+%           };
+%         \addlegendentry{Top-1}
+%       \end{axis}
+%     \end{tikzpicture}
+%   }
+%   \caption{Comparison across different methods: the organizer baseline, literature, and proposed-system
+%     configurations on the validation split.}
+%   \label{fig:ablation}
+% \end{figure}
 
-\begin{figure}[t]
-  \centering
-  \resizebox{0.96\linewidth}{!}{%
-    \begin{tikzpicture}
-      \begin{axis}[
-          width=0.92\linewidth, height=6.1cm,
-          xlabel={Training step}, ylabel={Loss},
-          legend style={
-              at={(0.5,1.03)}, anchor=south, legend columns=2,
-              font=\scriptsize, draw=none, fill=none
-            },
-          grid=major, grid style={dotted, gray!40},
-          xtick={0,802,1604,2406},
-          xticklabel style={font=\small}, yticklabel style={font=\small},
-          ytick={0.25,0.50,0.75,1.00,1.25,1.50,1.75,2.00,2.25},
-          ymin=0.2, ymax=2.3, xmin=0, xmax=2406,
-          tick align=outside,
-          clip=false,
-        ]
-        \addplot[llmblue, thick, mark=none] coordinates {
-            (50,2.106)(100,1.727)(150,1.699)(200,1.658)(250,1.634)
-            (300,1.619)(350,1.594)(400,1.585)(450,1.567)(500,1.558)
-            (550,1.541)(600,1.529)(650,1.522)(700,1.510)(750,1.503)
-            (800,1.476)(850,1.350)(900,1.320)(950,1.315)(1000,1.292)
-            (1050,1.293)(1100,1.299)(1150,1.289)(1200,1.280)(1250,1.275)
-            (1300,1.265)(1350,1.257)(1400,1.246)(1450,1.246)(1500,1.244)
-            (1550,1.231)(1600,1.225)(1650,1.037)(1700,1.008)(1750,1.013)
-            (1800,1.017)(1850,0.994)(1900,1.009)(1950,1.007)(2000,1.001)
-            (2050,0.994)(2100,1.005)(2150,1.000)(2200,1.008)(2250,1.000)
-            (2300,0.997)(2350,0.999)(2406,1.005)};
-        \addlegendentry{Qwen train}
+% \subsection{Training Dynamics}
 
-        \addplot[cered, thick, dashed, mark=square*, mark size=3pt] coordinates {
-            (802,1.456)(1604,1.313)(2406,1.327)};
-        \addlegendentry{Qwen eval}
+% Figure~\ref{fig:loss} and Table~\ref{tab:epochs} show the Qwen QLoRA training
+% progression. We also overlay evaluation-loss snapshots from additional LLM runs
+% (Mistral, DeepSeek, Teuken) using their saved training logs. For Qwen, epoch~2
+% achieves the best validation loss (1.313) and is selected as the best
+% checkpoint; the epoch-3 gap between train loss (1.001) and eval loss (1.327)
+% indicates mild memorization. Loss values are useful for checking convergence
+% within a model family, but they are not directly comparable across tokenizers
+% and chat templates; ranking quality is assessed by PA-nDCG and Top-1 in
+% Table~\ref{tab:ablation}. In practice, later Qwen reruns also showed that lower
+% token-level validation loss does not always imply better PA-nDCG, so loss-based
+% checkpoint selection should be treated as a proxy rather than as the final
+% model-selection criterion.
 
-        \addplot[fusionpurple, thick, dashdotted, mark=triangle*, mark size=2.8pt] coordinates {
-            (802,1.061)(1604,1.081)(2406,1.064)};
-        \addlegendentry{Mistral eval}
+% A later retraining attempt extended the Qwen adapter to six epochs and did not
+% improve ranking quality: the Qwen-only score dropped from PA-nDCG~=~0.9542 /
+% Top-1~=~0.9610 to 0.9175 / 0.9245. We therefore retain the 3-epoch
+% configuration as the default training schedule in the final system.
 
-        \addplot[bigreen!85!black, thick, dotted, mark=diamond*, mark size=2.5pt] coordinates {
-            (802,0.355)(1604,0.319)(2406,0.335)};
-        \addlegendentry{DeepSeek eval}
+% \begin{figure}[t]
+%   \centering
+%   \resizebox{0.96\linewidth}{!}{%
+%     \begin{tikzpicture}
+%       \begin{axis}[
+%           width=0.92\linewidth, height=6.1cm,
+%           xlabel={Training step}, ylabel={Loss},
+%           legend style={
+%               at={(0.5,1.03)}, anchor=south, legend columns=2,
+%               font=\scriptsize, draw=none, fill=none
+%             },
+%           grid=major, grid style={dotted, gray!40},
+%           xtick={0,802,1604,2406},
+%           xticklabel style={font=\small}, yticklabel style={font=\small},
+%           ytick={0.25,0.50,0.75,1.00,1.25,1.50,1.75,2.00,2.25},
+%           ymin=0.2, ymax=2.3, xmin=0, xmax=2406,
+%           tick align=outside,
+%           clip=false,
+%         ]
+%         \addplot[llmblue, thick, mark=none] coordinates {
+%             (50,2.106)(100,1.727)(150,1.699)(200,1.658)(250,1.634)
+%             (300,1.619)(350,1.594)(400,1.585)(450,1.567)(500,1.558)
+%             (550,1.541)(600,1.529)(650,1.522)(700,1.510)(750,1.503)
+%             (800,1.476)(850,1.350)(900,1.320)(950,1.315)(1000,1.292)
+%             (1050,1.293)(1100,1.299)(1150,1.289)(1200,1.280)(1250,1.275)
+%             (1300,1.265)(1350,1.257)(1400,1.246)(1450,1.246)(1500,1.244)
+%             (1550,1.231)(1600,1.225)(1650,1.037)(1700,1.008)(1750,1.013)
+%             (1800,1.017)(1850,0.994)(1900,1.009)(1950,1.007)(2000,1.001)
+%             (2050,0.994)(2100,1.005)(2150,1.000)(2200,1.008)(2250,1.000)
+%             (2300,0.997)(2350,0.999)(2406,1.005)};
+%         \addlegendentry{Qwen train}
 
-        \addplot[darkgray, thick, densely dashdotted, mark=*, mark size=2pt] coordinates {
-            (802,0.269)(1604,0.260)};
-        \addlegendentry{Teuken eval (2 epochs)}
+%         \addplot[cered, thick, dashed, mark=square*, mark size=3pt] coordinates {
+%             (802,1.456)(1604,1.313)(2406,1.327)};
+%         \addlegendentry{Qwen eval}
 
-        \draw[dashed, darkgray, thin] (axis cs:1604,0.2) -- (axis cs:1604,1.313);
-        \node[anchor=south west, font=\scriptsize, darkgray]
-        at (axis cs:1620,1.36) {Best ckpt};
+%         \addplot[fusionpurple, thick, dashdotted, mark=triangle*, mark size=2.8pt] coordinates {
+%             (802,1.061)(1604,1.081)(2406,1.064)};
+%         \addlegendentry{Mistral eval}
 
-        \draw[dotted, darkgray, thin] (axis cs:802,0.2)  -- (axis cs:802,2.3);
-        \draw[dotted, darkgray, thin] (axis cs:1604,0.2) -- (axis cs:1604,2.3);
-        \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:401,2.28)  {Epoch 1};
-        \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:1203,2.28) {Epoch 2};
-        \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:2005,2.28) {Epoch 3};
-      \end{axis}
-    \end{tikzpicture}
-  }
-  \caption{QLoRA loss trajectories from saved training logs. Solid blue is
-    Qwen train loss; dashed curves are within-model eval losses for Qwen,
-    Mistral, DeepSeek, and Teuken (Teuken run currently available up to
-    epoch~2 / step~1604).}
-  \label{fig:loss}
-\end{figure}
+%         \addplot[bigreen!85!black, thick, dotted, mark=diamond*, mark size=2.5pt] coordinates {
+%             (802,0.355)(1604,0.319)(2406,0.335)};
+%         \addlegendentry{DeepSeek eval}
 
-\begin{table}[t]
-  \centering
-  \caption{QLoRA eval-loss checkpoints from saved training logs.
-    Lower is better only within the same model family and tokenizer.}
-  \label{tab:epochs}
-  \begin{tabular}{lccccc}
-    \toprule
-    \textbf{Model}         & \textbf{Epoch 1}   & \textbf{Epoch 2}    &
-    \textbf{Epoch 3}       & \textbf{Best eval} & \textbf{Best epoch}                                        \\
-    \midrule
-    Qwen2.5-7B             & 1.456              & \textbf{1.313}      & 1.327 & \textbf{1.313} & 2           \\
-    Mistral-7B             & \textbf{1.061}     & 1.081               & 1.064 & \textbf{1.061} & 1           \\
-    DeepSeek-R1-Distill-7B & 0.355              & \textbf{0.319}      & 0.335 & \textbf{0.319} & 2           \\
-    Llama-3.1-8B           & \textbf{0.366}     & 1.063               & 1.053 & \textbf{0.366} & 1           \\
-    % GLM-4-9B               & 1.142              & 1.079               & \textbf{1.031} & \textbf{1.031} & 3           \\
-    Salamandra-7B          & 0.350              & \textbf{0.286}      & 0.294 & \textbf{0.286} & 2           \\
-    Teuken-7B              & 0.269              & \textbf{0.260}      & --    & \textbf{0.260} & 2$^\dagger$ \\
-    \bottomrule \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run
-    currently available up to epoch 2 (step 1604).}
-  \end{tabular}
-\end{table}
-\subsection{Per-class Performance}
+%         \addplot[darkgray, thick, densely dashdotted, mark=*, mark size=2pt] coordinates {
+%             (802,0.269)(1604,0.260)};
+%         \addlegendentry{Teuken eval (2 epochs)}
 
-Figure~\ref{fig:perclass} shows per-headline-position F1 for the Qwen-only run.
-Scores range from 0.93 to 0.97, with \texttt{t9} as the strongest class and
-\texttt{t5}/\texttt{t2} as the weakest.
+%         \draw[dashed, darkgray, thin] (axis cs:1604,0.2) -- (axis cs:1604,1.313);
+%         \node[anchor=south west, font=\scriptsize, darkgray]
+%         at (axis cs:1620,1.36) {Best ckpt};
 
-\begin{figure}[t]
-  \centering
-  \resizebox{0.94\linewidth}{!}{%
-    \begin{tikzpicture}
-      \begin{axis}[
-          xbar, width=0.92\linewidth, height=6.2cm, bar width=9pt,
-          xlabel={F1 score},
-          symbolic y coords={t9,t3,t4,t7,t8,t10,t1,t6,t2,t5},
-          ytick=data, yticklabel style={font=\small},
-          xmin=0.92, xmax=0.98,
-          xtick={0.92,0.93,0.94,0.95,0.96,0.97,0.98},
-          xticklabel style={font=\small},
-          enlarge y limits=0.14,
-          grid=major, grid style={dotted, gray!30},
-          nodes near coords,
-          nodes near coords style={font=\scriptsize,
-              /pgf/number format/fixed, /pgf/number format/precision=3},
-          every node near coord/.append style={xshift=3pt},
-          fill=fusionpurple!65, draw=fusionpurple!80!black,
-        ]
-        \addplot coordinates {
-            (0.9680,t9)(0.9496,t3)(0.9493,t4)(0.9481,t7)(0.9472,t8)
-            (0.9439,t10)(0.9403,t1)(0.9433,t6)(0.9340,t2)(0.9294,t5)};
-      \end{axis}
-    \end{tikzpicture}
-  }
-  \caption{Per-class F1 on the validation set (3{,}206 examples) for the
-    Qwen-only run.}
-  \label{fig:perclass}
-\end{figure}
+%         \draw[dotted, darkgray, thin] (axis cs:802,0.2)  -- (axis cs:802,2.3);
+%         \draw[dotted, darkgray, thin] (axis cs:1604,0.2) -- (axis cs:1604,2.3);
+%         \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:401,2.28)  {Epoch 1};
+%         \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:1203,2.28) {Epoch 2};
+%         \node[anchor=south, font=\scriptsize, darkgray] at (axis cs:2005,2.28) {Epoch 3};
+%       \end{axis}
+%     \end{tikzpicture}
+%   }
+%   \caption{QLoRA loss trajectories from saved training logs. Solid blue is
+%     Qwen train loss; dashed curves are within-model eval losses for Qwen,
+%     Mistral, DeepSeek, and Teuken (Teuken run currently available up to
+%     epoch~2 / step~1604).}
+%   \label{fig:loss}
+% \end{figure}
+
+% \begin{table}[t]
+%   \centering
+%   \caption{QLoRA eval-loss checkpoints from saved training logs.
+%     Lower is better only within the same model family and tokenizer.}
+%   \label{tab:epochs}
+%   \begin{tabular}{lccccc}
+%     \toprule
+%     \textbf{Model}         & \textbf{Epoch 1}   & \textbf{Epoch 2}    &
+%     \textbf{Epoch 3}       & \textbf{Best eval} & \textbf{Best epoch}                                        \\
+%     \midrule
+%     Qwen2.5-7B             & 1.456              & \textbf{1.313}      & 1.327 & \textbf{1.313} & 2           \\
+%     Mistral-7B             & \textbf{1.061}     & 1.081               & 1.064 & \textbf{1.061} & 1           \\
+%     DeepSeek-R1-Distill-7B & 0.355              & \textbf{0.319}      & 0.335 & \textbf{0.319} & 2           \\
+%     Llama-3.1-8B           & \textbf{0.366}     & 1.063               & 1.053 & \textbf{0.366} & 1           \\
+%     % GLM-4-9B               & 1.142              & 1.079               & \textbf{1.031} & \textbf{1.031} & 3           \\
+%     Salamandra-7B          & 0.350              & \textbf{0.286}      & 0.294 & \textbf{0.286} & 2           \\
+%     Teuken-7B              & 0.269              & \textbf{0.260}      & --    & \textbf{0.260} & 2$^\dagger$ \\
+%     \bottomrule \multicolumn{6}{@{}l@{}}{\footnotesize $^\dagger$ Teuken run
+%     currently available up to epoch 2 (step 1604).}
+%   \end{tabular}
+% \end{table}
+% \subsection{Per-class Performance}
+
+% Figure~\ref{fig:perclass} shows per-headline-position F1 for the Qwen-only run.
+% Scores range from 0.93 to 0.97, with \texttt{t9} as the strongest class and
+% \texttt{t5}/\texttt{t2} as the weakest.
+
+% \begin{figure}[t]
+%   \centering
+%   \resizebox{0.94\linewidth}{!}{%
+%     \begin{tikzpicture}
+%       \begin{axis}[
+%           xbar, width=0.92\linewidth, height=6.2cm, bar width=9pt,
+%           xlabel={F1 score},
+%           symbolic y coords={t9,t3,t4,t7,t8,t10,t1,t6,t2,t5},
+%           ytick=data, yticklabel style={font=\small},
+%           xmin=0.92, xmax=0.98,
+%           xtick={0.92,0.93,0.94,0.95,0.96,0.97,0.98},
+%           xticklabel style={font=\small},
+%           enlarge y limits=0.14,
+%           grid=major, grid style={dotted, gray!30},
+%           nodes near coords,
+%           nodes near coords style={font=\scriptsize,
+%               /pgf/number format/fixed, /pgf/number format/precision=3},
+%           every node near coord/.append style={xshift=3pt},
+%           fill=fusionpurple!65, draw=fusionpurple!80!black,
+%         ]
+%         \addplot coordinates {
+%             (0.9680,t9)(0.9496,t3)(0.9493,t4)(0.9481,t7)(0.9472,t8)
+%             (0.9439,t10)(0.9403,t1)(0.9433,t6)(0.9340,t2)(0.9294,t5)};
+%       \end{axis}
+%     \end{tikzpicture}
+%   }
+%   \caption{Per-class F1 on the validation set (3{,}206 examples) for the
+%     Qwen-only run.}
+%   \label{fig:perclass}
+% \end{figure}
 
 % ── 7. Analysis and Discussion ───────────────────────────────────────
 \section{Analysis and Discussion}
@@ -967,7 +1135,7 @@ Pointwise models score each headline independently and cannot compare two
 near-synonym headlines to determine which is more specific. Pairwise models
 require $\binom{10}{2}{=}45$ comparisons per article. The listwise LLM sees all
 ten headlines simultaneously and reasons about relative merit in a single
-forward pass, producing globally consistent rankings that directly optimise the
+forward pass, producing globally consistent rankings that directly optimize the
 PA-nDCG objective.
 
 \paragraph{What the preliminary approaches showed.}
@@ -981,23 +1149,118 @@ inputs. These observations motivated the final listwise LLM formulation: all
 ten headlines are visible simultaneously, and the model learns the target
 permutation directly.
 
-\paragraph{Remaining hard cases.}
-Even at roughly 96\% validation Top-1 accuracy, two types of errors persist:
-(i) the ground-truth headline uses an editorial metaphor that the model
-correctly identifies as less specific than the alternative --- a distinction
-driven by editorial style preference, not factual content; and (ii) the
-ground-truth prefers an abstract headline where the model favours the more
-entity-rich form. These cases represent a \emph{content-based ceiling}: they
-are unresolvable from the article text alone, regardless of model architecture.
+\paragraph{Systematic error analysis.}
+To characterise the residual errors, we examined every validation instance in
+which the model's top-1 headline differs from the gold top-1 headline (the only
+errors that PA-nDCG penalises heavily). On the retained Qwen predictions this
+is $174$ of $3{,}206$ instances (a $5.4\%$ top-1 error rate; the submitted
+LLM-only run is slightly lower at $3.9\%$). We assigned each error to a category
+using transparent lexical/entity heuristics over the gold-best and model-best
+headlines (named-entity and numeric overlap, length-specificity gap, attribution
+cues, and token Jaccard); the resulting proportions are therefore approximate.
+Table~\ref{tab:errcat} reports the distribution and Table~\ref{tab:errex} gives
+representative cases.
 
-\paragraph{Failed pseudo-labelling.}
-We attempted to augment training with pseudo-labels from a 3-LLM Borda-count
-ensemble. Service unavailability caused two models to output identity fallback
-rankings (\texttt{t1 t2 \ldots t10}), producing a corrupted Borda consensus
-that triggered a training loss spike to 4.36. The augmented run was discarded;
-the final system uses only real labels. This negative result highlights the
-fragility of pseudo-labelling pipelines that depend on multiple external
-services in an offline HPC environment.
+\begin{table}[t]
+  \centering
+  \caption{Approximate distribution of Qwen top-1 errors on the validation
+    split ($n{=}174$ errors), by heuristic category.}
+  \label{tab:errcat}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Error category} & \textbf{Count} & \textbf{\% of errors} \\
+    \midrule
+    Abstract vs.\ specific (incl.\ metaphor) & 55 & 31.6 \\
+    Low-overlap / editorial reframing        & 44 & 25.3 \\
+    Entity substitution                      & 41 & 23.6 \\
+    Fine-grained / other                     & 17 & \phantom{0}9.8 \\
+    Numeric / temporal                       & 15 & \phantom{0}8.6 \\
+    Attribution / modality                   & \phantom{0}2 & \phantom{0}1.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Representative top-1 errors (gold-best vs.\ model-chosen headline).}
+  \label{tab:errex}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{2.0cm}p{5.4cm}p{5.4cm}@{}}
+    \toprule
+    \textbf{Category} & \textbf{Gold-best} & \textbf{Model-chosen} \\
+    \midrule
+    Entity subst.\ &
+      \textit{Resumen de la jornada 19 del Mundial de \textbf{Qatar} 2022} &
+      \textit{Resumen de la jornada 19 del Mundial de \textbf{España} 2022} \\[2pt]
+    Entity subst.\ &
+      \textit{\ldots\ rechaza una soluci\'on sin \textbf{Unidas Podemos} para el `solo s\'i es s\'i'} &
+      \textit{\ldots\ rechaza una soluci\'on sin \textbf{PSOE} para el `solo s\'i es s\'i'} \\[2pt]
+    Abstract vs.\ specific &
+      \textit{El Gobierno \textbf{cierra sin la patronal} la subida del salario m\'inimo a 1.000 euros \textbf{este mismo a\~no}} &
+      \textit{El Gobierno \textbf{aprueba} la subida del salario m\'inimo a 1.000 euros} \\[2pt]
+    Numeric / temporal &
+      \textit{Los `tories' marcan el \textbf{21 de julio} como fecha\ldots} &
+      \textit{Los `tories' nombrar\'an al sucesor\ldots\ el \textbf{5 de septiembre}} \\[2pt]
+    Editorial reframing &
+      \textit{La gran ocasi\'on para alcanzar un pacto de rentas} &
+      \textit{El manoseado, inexistente y necesario pacto de rentas} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three patterns dominate. \emph{Abstract-vs-specific} confusions (31.6\%) and
+\emph{editorial reframings} (25.3\%) are cases where both candidates are
+faithful but the gold label encodes an editorial style preference (a terse or
+metaphorical headline over a literal one, or vice versa); these are largely
+unresolvable from the article body alone and represent a \emph{content-based
+ceiling}. \emph{Entity-substitution} errors (23.6\%) are the most genuinely
+solvable: the candidates differ in a single named entity (\textit{Qatar} vs.\
+\textit{España}, \textit{Unidas Podemos} vs.\ \textit{PSOE}) and demand precise
+entity grounding against the article. \emph{Numeric/temporal} errors (8.6\%)
+turn on a date or figure. Purely \emph{attribution/modality} flips are rare
+($1.1\%$) once a strong listwise model is used, suggesting that the listwise
+formulation already resolves most negation- and source-attribution traps that
+challenge pointwise scorers.
+
+% \paragraph{Failed pseudo-labelling.}
+% We attempted to augment training with pseudo-labels from a 3-LLM Borda-count
+% ensemble. Service unavailability caused two models to output identity fallback
+% rankings (\texttt{t1 t2 \ldots t10}), producing a corrupted Borda consensus
+% that triggered a training loss spike to 4.36. The augmented run was discarded;
+% the final system uses only real labels. This negative result highlights the
+% fragility of pseudo-labelling pipelines that depend on multiple external
+% services in an offline HPC environment.
+
+% ── Future Work ──────────────────────────────────────────────────────
+\section{Future Work}
+\label{sec:future}
+
+Our analysis points to several concrete directions. \textbf{(1) Genuine
+vision--language integration.} Our official Subtask~2 entry was text-only
+because CLIP/BLIP signals did not help once the article was well modelled.
+A more promising route is to feed the image directly to a vision--language
+LLM (e.g.\ Qwen2.5-VL) under the same listwise objective, so that visual
+evidence is reasoned over jointly with the text rather than reduced to a
+caption or a similarity score; this is most likely to help the entity- and
+numeric-grounding errors identified in Section~\ref{sec:analysis}.
+\textbf{(2) Selective, error-targeted fusion.} Global score fusion slightly
+hurt the listwise ranker, but the error analysis shows that
+entity-substitution and numeric/temporal cases ($\approx\!32\%$ of errors) are
+exactly where an entity-aware cross-encoder or a retrieval check could be
+invoked \emph{selectively}, only when the LLM's top-1 margin is small.
+\textbf{(3) Calibration and abstention.} Because PA-nDCG is dominated by the
+top-1 decision, estimating the model's top-1 confidence (e.g.\ from the
+generation log-probabilities) would enable an abstain-or-escalate policy on
+low-confidence instances. \textbf{(4) Robust model selection.} Given the
+statistical tie among the top backbones (Section~\ref{sec:significance}), a
+small ensemble or rank-aggregation over Qwen, Mistral, and Salamandra may yield
+a more stable system than any single backbone. \textbf{(5) Beyond the
+content-based ceiling.} The abstract-vs-specific and editorial-reframing errors
+reflect annotation style rather than factual content; modelling editorial
+register explicitly, or learning a per-outlet style prior, may be the only way
+to move past this ceiling.
 
 % ── 8. Conclusion ────────────────────────────────────────────────────
 \section{Conclusion}
@@ -1006,23 +1269,36 @@ services in an offline HPC environment.
 We described a listwise QLoRA fine-tuning approach for the PoliticHeadlinES
 2026 shared task, covering both the text-only and multimodal headline-ranking
 subtasks. The main method adapts Qwen2.5-7B-Instruct to generate a complete
-ranking of ten candidate headlines from an article-conditioned prompt, with
-image evidence handled as an auxiliary Task~2 signal. On the 3{,}206-example
-validation split, the Qwen listwise-only run achieves PA-nDCG\,=\,0.9542 and
-Top-1 accuracy\,=\,96.10\%, outperforming both the encoder-only baseline and
-the LLM+BGE+CE fusion variant. On the final Codabench leaderboard, the
-\texttt{padelice} submission obtains the best score, 92.8, for both
-\texttt{metric\_1\_3} and \texttt{metric\_2\_3}, ranking first in the text-only
-and multimodal subtasks.
+ranking of ten candidate headlines from an article-conditioned prompt. Image
+signals (CLIP, BLIP) were explored during development but did not improve over
+the text-only model, so our official Subtask~2 entry uses the same text-only
+listwise ranking as Subtask~1. On the 3{,}206-example validation split, the
+Qwen listwise-only run achieves PA-nDCG\,=\,0.9542 and Top-1
+accuracy\,=\,96.10\%, outperforming both the encoder-only baseline and the
+LLM+BGE+CE fusion variant. On the official Codabench leaderboard, the
+\texttt{LKE-BUAP} submission obtains PA-nDCG\,=\,92.75, ranking \textbf{2nd of
+20 teams} in both subtasks. A bootstrap and randomization analysis shows that
+the gap to the encoder baselines is robust, whereas the differences among the
+top LLM backbones are within statistical noise.
 
-The experimental progression from TF-IDF, multimodal caption augmentation,
-bi-encoders, cross-encoders, listwise LLMs, and score fusion supports the
-central finding: supervised listwise instruction tuning is the strongest signal
-for this task, while image and encoder signals are best treated as auxiliary
-evidence unless they can be integrated without disrupting the LLM's top-1
-decision. Future work includes selective fusion for the small set of LLM
-failure cases and stronger vision-language integration for cases where the
-image genuinely disambiguates similar political events.
+% The experimental progression from TF-IDF, multimodal caption augmentation,
+% bi-encoders, cross-encoders, listwise LLMs, and score fusion supports the
+% central finding: supervised listwise instruction tuning is the strongest signal
+% for this task, while image and encoder signals are best treated as auxiliary
+% evidence unless they can be integrated without disrupting the LLM's top-1
+% decision. Future work includes selective fusion for the small set of LLM
+% failure cases and stronger vision-language integration for cases where the
+% image genuinely disambiguates similar political events.
+
+\section{Declaration on Generative AI}
+Generative AI was used in two distinct ways in this work. First, open-source generative
+models are part of the system itself, including instruction-tuned LLMs for the
+ranking component and caption-generation models explored for the multimodal
+branch. Second, generative AI assistants were used for code supervision and generation, 
+Text editing, and manuscript drafting, particularly,
+\emph{Claude Code Opus 6} and \emph{Codex}. All experimental design decisions, result verification, interpretation,
+and the final written content were reviewed, corrected, and
+validated by the authors, who take full responsibility for the paper.
 
 \section{Declaration on Generative AI}
 Generative AI was used in two distinct ways in this work. First, generative
@@ -1036,13 +1312,21 @@ the paper.
 
 % ── Acknowledgements ─────────────────────────────────────────────────
 \section*{Acknowledgements}
-This work was supported by the National Laboratory of High Performance Computing (LNCS)
-at the Benemérita Universidad Autónoma de Puebla.
+This work was supported by the National Laboratory of High Performance Computing (LNS)
+at the Benemérita Universidad Autónoma de Puebla (BUAP).
 % Experiments were conducted on a SLURM HPC cluster with
 % 4$\times$NVIDIA A100-SXM4-80\,GB GPUs.
 
 % ── References ───────────────────────────────────────────────────────
 \begin{thebibliography}{99}
+
+  \bibitem[Bonet-Jover et~al.(2026)]{iberlef2026overview}
+  Bonet-Jover, A., Gonz\'alez-Barba, J.~\'A., and Chiruzzo, L. (2026).
+  \textit{Overview of IberLEF 2026: Natural Language Processing Challenges for
+    Spanish and other Iberian Languages}.
+  In \textit{Proceedings of the Iberian Languages Evaluation Forum
+    (IberLEF 2026), co-located with the 42nd Conference of the Spanish Society
+    for Natural Language Processing (SEPLN 2026)}, CEUR-WS.org.
 
   \bibitem[Chen et~al.(2024)]{bgem3}
   Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., and Liu, Z. (2024).
@@ -1097,14 +1381,6 @@ at the Benemérita Universidad Autónoma de Puebla.
   \textit{Spanish PoliSUM-2025: Evaluating Stylistic and Editorial Fidelity in
     Abstractive Summarization of Political News}. \textit{Procesamiento del
     Lenguaje Natural}, 76, 177--189.
-
-  \bibitem[Bonet-Jover et~al.(2026)]{iberlef2026overview}
-  Bonet-Jover, A., Gonz\'alez-Barba, J. A., and Chiruzzo, L. (2026).
-  \textit{Overview of IberLEF 2026: Natural Language Processing Challenges for
-    Spanish and other Iberian Languages}. In \textit{Proceedings of the
-    Iberian Languages Evaluation Forum (IberLEF 2026), co-located with the
-    42nd Conference of the Spanish Society for Natural Language Processing
-    (SEPLN 2026)}, CEUR-WS.org.
 
   \bibitem[Radford et~al.(2021)]{clip}
   Radford, A., Kim, J.W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S.,

@@ -5,18 +5,28 @@
 
 \begingroup
 \small
+\ExplSyntaxOn
+\cs_set:Npn \__make_tbl_caption:nn #1#2
+{
+  \l_tbl_align_tl
+  \skip_vertical:N \l_tbl_abovecap_skip
+  {\parbox{\dimexpr(\l_tbl_width_dim)}
+    {\rightskip=0pt\sffamily\small\textbf{\color{scolor}#1}\enspace #2\par\vskip4pt }}
+  \skip_vertical:N \l_tbl_belowcap_skip
+}
+\ExplSyntaxOff
 
 \begin{table}[t]
 \centering
-\caption{Ablation results.}
+\caption{Reported PA-nDCG and Top-1 accuracy by methods for all experiments}
 \label{tab:ablation}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{2.50cm}p{3.85cm}p{4.50cm}rr@{}}
 \toprule
-\textbf{Provenance} & \textbf{Model} & \textbf{Variant} & \textbf{PA-nDCG} & \textbf{Top-1 acc.} \\
+\textbf{Approach} & \textbf{Model} & \textbf{Method description} & \textbf{PA-nDCG} & \textbf{Top-1 acc.} \\
 \midrule
 
-\textbf{Organiser baseline}
+\textbf{Organizer baseline}
   & TF-IDF
   & Lexical ranking
   & 0.4142 & 0.4183 \\[3pt]
@@ -41,48 +51,37 @@
 
 \midrule
 \multirow{10}{*}{\shortstack[l]{\textbf{Our approach}\\\textbf{(listwise LLM)}}}
-  & \multirow{2}{=}{\textbf{Qwen2.5-7B-Instruct}}
-  & \textbf{LLM only (main model)}
-  & \textbf{0.9542} & \textbf{0.9610} \\[2pt]
+  & \multirow{2}{=}{\textbf{Qwen2.5-7B-Instruct}} & \textbf{LLM only (main model)} & \textbf{0.9542} & \textbf{0.9610} \\[2pt]
   & 
-  & CE + BGE-M3 FT fusion
+  & CE + BGE-M3 FT
   & 0.9458 & 0.9513 \\[3pt]
-  & \multirow{2}{=}{Salamandra-7B}
-  & LLM only
-  & 0.9502 & 0.9570 \\[2pt]
+  & \multirow{2}{=}{Salamandra-7B} & LLM only & 0.9502 & 0.9570 \\[2pt]
   & 
-  & CE + BGE-M3 FT fusion
-  & 0.9448 & 0.9501 \\[3pt]
-  & Mistral-7B-Instruct
-  & CE + BGE-M3 FT fusion
-  & 0.9458 & 0.9510 \\[3pt]
-  & Teuken-7B-Instruct
-  & CE + BGE-M3 FT fusion
-  & 0.9350 & 0.9404 \\[3pt]
-  & \multirow{2}{=}{DeepSeek-R1-Distill-Qwen-7B}
-  & LLM only
-  & 0.9352 & 0.9417 \\[2pt]
+  & CE + BGE-M3 FT & 0.9448 & 0.9501 \\[3pt]
+  & \multirow{2}{=}{Mistral-7B-Instruct} & LLM only & 0.9510 & 0.9576 \\[3pt]
   & 
-  & CE + BGE-M3 FT fusion
-  & 0.9293 & 0.9345 \\[3pt]
-  & \multirow{2}{=}{Llama-3.1-8B-Instruct}
-  & LLM only
-  & 0.8688 & 0.8759 \\[2pt]
+  & CE + BGE-M3 FT & 0.9458 & 0.9510 \\[3pt]
+  & \multirow{2}{=}{Teuken-7B-Instruct} & LLM only & 0.9431 & 0.9495 \\[3pt]
   & 
-  & CE + BGE-M3 FT fusion
-  & 0.8743 & 0.8799 \\[3pt]
+  & CE + BGE-M3 FT & 0.9350 & 0.9404 \\[3pt]
+  & \multirow{2}{=}{DeepSeek-R1-Distill-Qwen-7B} & LLM only & 0.9352 & 0.9417 \\[2pt]
+  & 
+  & CE + BGE-M3 FT & 0.9293 & 0.9345 \\[3pt]
+  & \multirow{2}{=}{Llama-3.1-8B-Instruct} & LLM only & 0.8688 & 0.8759 \\[2pt]
+  & 
+  & CE + BGE-M3 FT & 0.8743 & 0.8799 \\[3pt]
 
 \bottomrule
 \multicolumn{5}{@{}p{0.97\textwidth}@{}}{%
 \footnotesize
 All values are from the final ablation run on the 20\% validation split
-(3\,206 instances). TF-IDF is the organiser baseline; BGE-M3 and
+(3\,206 instances). TF-IDF is the organizer baseline; BGE-M3 and
 bge-reranker-v2-m3 are literature-derived retrieval/reranking baselines; the
 listwise LLM rows are our contribution and ablations. LLM variants use QLoRA
 4-bit NF4, $r{=}64$, $\alpha{=}128$, and are trained on the 12\,824-example
 training split for 2--3 epochs depending on the model family. Fusion variants
 use $w_{\text{LLM}}{=}0.6$, $w_{\text{FT}}{=}0.2$, and $w_{\text{CE}}{=}0.2$.
-Legacy full-data results are excluded because they are not directly comparable.
+% Legacy full-data results are excluded because they are not directly comparable.
 }
 \end{tabular}
 \end{table}

@@ -1,0 +1,113 @@
+{
+  "n_boot": 10000,
+  "seed": 20260629,
+  "per_model": {
+    "Qwen2.5-7B": {
+      "n": 3206,
+      "pa_ndcg": 0.9401,
+      "pa_ndcg_ci": [
+        0.9324,
+        0.9478
+      ],
+      "top1": 0.9457,
+      "top1_ci": [
+        0.9376,
+        0.9535
+      ]
+    },
+    "Mistral-7B": {
+      "n": 3206,
+      "pa_ndcg": 0.9419,
+      "pa_ndcg_ci": [
+        0.934,
+        0.9495
+      ],
+      "top1": 0.9473,
+      "top1_ci": [
+        0.9395,
+        0.9548
+      ]
+    },
+    "Teuken-7B": {
+      "n": 3206,
+      "pa_ndcg": 0.9302,
+      "pa_ndcg_ci": [
+        0.9219,
+        0.9386
+      ],
+      "top1": 0.9357,
+      "top1_ci": [
+        0.927,
+        0.9439
+      ]
+    },
+    "DeepSeek-R1-7B": {
+      "n": 3206,
+      "pa_ndcg": 0.6543,
+      "pa_ndcg_ci": [
+        0.6379,
+        0.6706
+      ],
+      "top1": 0.6585,
+      "top1_ci": [
+        0.6419,
+        0.6744
+      ]
+    },
+    "Llama-3.1-8B": {
+      "n": 3206,
+      "pa_ndcg": 0.3738,
+      "pa_ndcg_ci": [
+        0.3575,
+        0.3901
+      ],
+      "top1": 0.379,
+      "top1_ci": [
+        0.3624,
+        0.3958
+      ]
+    }
+  },
+  "pairwise_vs_main": {
+    "Qwen2.5-7B - Mistral-7B": {
+      "n_common": 3206,
+      "mean_diff_pa_ndcg": -0.0018,
+      "diff_ci95": [
+        -0.0086,
+        0.005
+      ],
+      "p_approx_randomization": 0.5896,
+      "significant_0.05": false
+    },
+    "Qwen2.5-7B - Teuken-7B": {
+      "n_common": 3206,
+      "mean_diff_pa_ndcg": 0.0099,
+      "diff_ci95": [
+        0.0028,
+        0.017
+      ],
+      "p_approx_randomization": 0.0071,
+      "significant_0.05": true
+    },
+    "Qwen2.5-7B - DeepSeek-R1-7B": {
+      "n_common": 3206,
+      "mean_diff_pa_ndcg": 0.2859,
+      "diff_ci95": [
+        0.2696,
+        0.3025
+      ],
+      "p_approx_randomization": 0.0,
+      "significant_0.05": true
+    },
+    "Qwen2.5-7B - Llama-3.1-8B": {
+      "n_common": 3206,
+      "mean_diff_pa_ndcg": 0.5663,
+      "diff_ci95": [
+        0.5488,
+        0.5844
+      ],
+      "p_approx_randomization": 0.0,
+      "significant_0.05": true
+    }
+  }
+}
